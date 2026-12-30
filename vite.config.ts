@@ -22,15 +22,15 @@ export default defineConfig({
 		// Points TMPDIR into one folder per run and removes it afterwards, so a
 		// spec's leftovers never pile up in /tmp (RAM on the workstation).
 		globalSetup: ['./tests/setup/run-root.ts'],
-		// The floor (doc/TESTING.md, "Coverage"): what src/lib held when yomu was
-		// adopted by hajime, the lowest of the four metrics rounded down. Over
-		// src/lib, where the logic lives: a route is a page, held by the design
-		// sweep instead. Raise it, never lower it.
+		// The floor (doc/TESTING.md, "Coverage"): what src/lib holds, the lowest of
+		// the four metrics rounded down. 38 when hajime adopted yomu, 47 since the
+		// phone's paths. Over src/lib, where the logic lives: a route is a page,
+		// held by the design sweep instead. Raise it, never lower it.
 		coverage: {
 			provider: 'v8',
 			include: ['src/lib/**/*.{ts,svelte}'],
 			exclude: ['src/lib/**/*.{test,spec}.ts', 'src/lib/**/*.d.ts'],
-			thresholds: { lines: 38, branches: 38, functions: 38, statements: 38 }
+			thresholds: { lines: 47, branches: 47, functions: 47, statements: 47 }
 		}
 	}
 });

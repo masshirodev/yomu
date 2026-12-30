@@ -10,7 +10,7 @@
 import { SESSION_IDLE_MS } from './stats';
 
 /** Where an event came from. The reader does not care; the parser sometimes does. */
-export type SourceKind = 'clipboard' | 'cli' | 'manual';
+export type SourceKind = 'clipboard' | 'cli' | 'manual' | 'ocr';
 
 export type RawEvent = {
 	source: SourceKind;
@@ -219,6 +219,28 @@ function isEcho(gap: number): boolean {
 
 export type ParseResult = { lines: ParsedLine[]; state: ParseState };
 
+/** Text read off a screen, as one line: the breaks are the game's wrapping. */
+export const screenText = (raw: string): string => raw.split('\n').map(clean).join('');
+
+/**
+ * One line read off a screen.
+ *
+ * None of the guessing below applies to it. The reader marked the box the
+ * dialogue is in, so a short line without punctuation (うん) is a line and not
+ * a name waiting for one, and a line break is where the game wrapped the text,
+ * not where one line ends and another begins.
+ */
+function parseScreenText(raw: string, state: ParseState, now: number): ParseResult {
+	const text = screenText(raw);
+	const echo = text === state.lastText && isEcho(now - state.lastAt);
+	if (!containsJapanese(text) || mostlyLatin(text) || echo) return { lines: [], state };
+
+	return {
+		lines: [{ kind: 'narration', speaker: null, text }],
+		state: { pendingSpeaker: null, pendingSince: 0, lastText: text, lastAt: now }
+	};
+}
+
 /**
  * Turn one raw event into zero or more reader lines.
  *
@@ -236,6 +258,8 @@ export function parseEvent(
 	options: { names?: readonly string[]; now?: number } = {}
 ): ParseResult {
 	const now = options.now ?? event.ts ?? Date.now();
+	if (event.source === 'ocr') return parseScreenText(event.text, state, now);
+
 	const fragments = nameFragments(options.names ?? []);
 
 	const parts = dedupeRepeated(

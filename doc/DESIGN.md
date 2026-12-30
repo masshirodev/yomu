@@ -32,8 +32,13 @@ stay there; this file records the decisions about how the repository works.
   `prepare` on 2026-10-28, when hajime took `prepare` for `svelte-kit sync`
   and husky; yarn runs both on every install, so nothing changed for a reader.
 - **Held by hajime since 2026-10-28** (`.hajime.json`), at a coverage floor of
-  38%: what `src/lib` held then, its components untested. The floor only rises.
+  38%: what `src/lib` held then, its components untested. 47% since the phone's
+  paths (2026-12-30). The floor only rises.
 - **One copy, for ever** (`"scale": "single"` in `.hajime.json`, 2026-12-30):
   one SQLite file and one reader, with live lines sent from the process that
   took them in. A second copy would need a shared database and a shared
   stream first.
+- **The phone has its own paths and token** (`/api/phone/*`, 2026-12-30), not
+  the reader's paths with a token added: the reader's stay as the browser and
+  Authentik know them, and what a phone can do is one folder to read
+  (`doc/PHONE-API.md`).

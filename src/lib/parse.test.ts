@@ -275,3 +275,23 @@ describe('the hook echoing a line it already sent', () => {
 		expect(kept).toBe(1);
 	});
 });
+
+describe('text read off a screen', () => {
+	const read = (text: string, state = emptyState(), ts = 0) =>
+		parseEvent({ source: 'ocr', text, ts }, state);
+
+	it('keeps a short line without punctuation, which a hook would hold as a name', () => {
+		expect(read('うん').lines).toEqual([{ kind: 'narration', speaker: null, text: 'うん' }]);
+	});
+
+	it('joins the lines the game wrapped', () => {
+		expect(read('雨が降って\nいる。').lines.map((l) => l.text)).toEqual(['雨が降っている。']);
+	});
+
+	it('drops an echo and text that is not Japanese, keeping what came before', () => {
+		const { state } = read('はい。', emptyState(), 10_000);
+		expect(read('はい。', state, 11_000)).toEqual({ lines: [], state });
+		expect(read('SELECT START', state, 20_000)).toEqual({ lines: [], state });
+		expect(read('はい。', state, 20_000).lines).toHaveLength(1);
+	});
+});

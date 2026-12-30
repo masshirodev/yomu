@@ -24,6 +24,9 @@ services:
       BODY_SIZE_LIMIT: 1M
       # Guards /api/ingest, which bypasses Authentik so the bridge can post.
       YOMU_INGEST_TOKEN: ${YOMU_INGEST_TOKEN:?set YOMU_INGEST_TOKEN before deploying}
+      # The phone's own token, for /api/phone/*. Optional: without it those
+      # paths refuse everybody, and the rest works.
+      YOMU_PHONE_TOKEN: ${YOMU_PHONE_TOKEN:-}
       # Mined cards are pushed to Lattice, which already owns the SRS. Optional:
       # without it the reader works and mining simply reports that it cannot send.
       LATTICE_TOKEN: ${LATTICE_TOKEN:-}

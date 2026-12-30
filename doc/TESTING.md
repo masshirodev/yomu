@@ -20,7 +20,7 @@ exits 0 in a second having typechecked nothing.
 | `yarn run check`            | Hooks armed, then `svelte-check`                        |
 | `yarn run lint`             | Prettier check, then ESLint                             |
 | `yarn run test`             | Unit suite                                              |
-| `yarn run test:coverage`    | The same, failing below 38% (see "Coverage")            |
+| `yarn run test:coverage`    | The same, failing below 47% (see "Coverage")            |
 | `yarn run test:e2e`         | Browser suite, the design sweep included (builds first) |
 | `yarn run test:e2e:install` | Chromium for Playwright                                 |
 
@@ -38,7 +38,7 @@ there long after it stops being cheap.
 
 ## Coverage
 
-**The floor is 38%** for lines, branches, functions and statements, over
+**The floor is 47%** for lines, branches, functions and statements, over
 `src/lib` (where the logic lives; pages are held by the browser suite and the
 design sweep). It is set in `vite.config.ts`, `coverage.thresholds`, and the
 release tier fails below it. A change that lowers it adds tests in the same
@@ -78,7 +78,7 @@ Browser tests wait with `ready(page)` (`tests/helpers/e2e.ts`), never
 | House rules (`hajime check`) |              | yes      |              |
 | Hooks armed                  |              | yes      |              |
 | Typecheck                    |              | yes      | yes          |
-| Unit, 38%                    |              |          | yes          |
+| Unit, 47%                    |              |          | yes          |
 | Browser + design sweep       |              |          | yes          |
 
 ## Git hooks

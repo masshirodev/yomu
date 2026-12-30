@@ -4,7 +4,7 @@
 # armed, and the tree typechecks. No suite runs here, after Kata and Kumiko:
 # each kept its unit suite in pre-push "until it passed a minute", and it was
 # still there at thousands of tests, so every push cost minutes and a flaky
-# spec refused pushes it had nothing to do with. The suites, with their 38%
+# spec refused pushes it had nothing to do with. The suites, with their 47%
 # coverage floor, run per change (the specs you touched), and whole on every
 # `main` head by the CI runner. See doc/TESTING.md, "Three tiers".
 #

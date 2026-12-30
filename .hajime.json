@@ -11,7 +11,7 @@
 		"ci_e2e": 4441
 	},
 	"scale": "single",
-	"floor": 38,
+	"floor": 47,
 	"board": "yomu",
 	"skip": []
 }

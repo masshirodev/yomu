@@ -11,20 +11,33 @@ import { env } from '$env/dynamic/private';
  * endpoint on the public internet.
  */
 export function requireIngestToken(request: Request): void {
-	const expected = env.YOMU_INGEST_TOKEN;
+	requireToken(request, 'YOMU_INGEST_TOKEN', 'ingest');
+}
+
+/**
+ * The phone's own token, apart from the bridge's, so losing the phone means
+ * replacing one variable without touching the machine that plays the game. It
+ * opens `/api/phone/*` and nothing else.
+ */
+export function requirePhoneToken(request: Request): void {
+	requireToken(request, 'YOMU_PHONE_TOKEN', 'phone');
+}
+
+function requireToken(request: Request, variable: string, name: string): void {
+	const expected = env[variable];
 
 	if (!expected) {
 		// Refusing is the only safe default. Silently allowing unauthenticated
 		// writes because a variable was forgotten is exactly how this becomes an
 		// open endpoint without anyone noticing.
-		if (env.NODE_ENV === 'production') error(503, 'YOMU_INGEST_TOKEN is not configured');
+		if (env.NODE_ENV === 'production') error(503, `${variable} is not configured`);
 		return;
 	}
 
 	const header = request.headers.get('authorization') ?? '';
 	const supplied = header.startsWith('Bearer ') ? header.slice(7) : '';
 
-	if (!timingSafeEqual(supplied, expected)) error(401, 'bad or missing ingest token');
+	if (!timingSafeEqual(supplied, expected)) error(401, `bad or missing ${name} token`);
 }
 
 /**

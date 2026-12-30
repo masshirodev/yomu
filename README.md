@@ -44,6 +44,8 @@ These are load-bearing. Breaking them makes the tool actively worse than nothing
                                                   | Copy to Clipboard
 [Linux host]     bridge/yomu-send.sh -------------+
                         | POST /api/ingest
+[Android]        the phone app, reading the screen
+                        | POST /api/phone/lines
 [yomu]           SvelteKit + SQLite --> SSE --> reader
                         `--> Lattice API (flashcards, hours, metrics)
 ```
@@ -63,9 +65,10 @@ sit beside yomu** wherever yomu is built: `yarn install` there once, and
 `YOMU_JMDICT`, else `KOTOBA_JMDICT`, else the shared
 `~/.local/share/kotoba/jmdict.db` (`yarn build:dict --out …` makes one).
 
-Ingest is source-agnostic. The clipboard bridge posts today; a TextractorCLI
-reader or an OCR fallback would post the same shape, and nothing downstream
-knows the difference.
+Ingest is source-agnostic. The clipboard bridge and the phone app post to
+endpoints of their own over the same code (`src/lib/server/ingest.ts`), and
+nothing downstream knows the difference. The phone's paths and token are in
+[`doc/PHONE-API.md`](doc/PHONE-API.md).
 
 Everything yomu knows is scoped to a **work** — one visual novel. Story
 context, character readings, mined vocabulary and reading pace all belong to
@@ -145,6 +148,9 @@ guarded instead by a bearer token (`YOMU_INGEST_TOKEN`, read from `yomu/.env`),
 checked in `src/lib/server/auth.ts`. In production a missing token makes the
 endpoint refuse rather than accept unauthenticated writes — forgetting a variable
 should not quietly open a write endpoint to the internet.
+
+The phone app has a token of its own, `YOMU_PHONE_TOKEN`, which opens
+`/api/phone/*` alone. It is optional: unset, those paths refuse everybody.
 
 `/api/stream` and `/api/events` are only ever called by the browser, so they stay
 behind Authentik with the reader itself.

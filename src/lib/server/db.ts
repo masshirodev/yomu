@@ -65,6 +65,15 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS events_session ON events(session_id, at);
 
+-- What the phone has already delivered, by the id it gave each thing. A phone
+-- resends when it never heard the answer, so a repeat has to get the first
+-- answer again rather than a second line.
+CREATE TABLE IF NOT EXISTS deliveries (
+  key    TEXT PRIMARY KEY,
+  answer TEXT NOT NULL,
+  at     INTEGER NOT NULL
+);
+
 -- Character names, so the tokenizer stops splitting them. Discovered
 -- automatically from the speaker thread; the reading needs a human, because
 -- JMnedict offers four readings for 桜羽 and eight for 橘 and picks the wrong
@@ -937,6 +946,32 @@ export function lastStoredLine(): { text: string; received_at: number } | null {
 			received_at: number;
 		}) ?? null
 	);
+}
+
+/** The last line read of one work, for a source that needs that line's id back. */
+export function lastLineOf(workId: WorkId): StoredLine | null {
+	return recentLines(workId, 1)[0] ?? null;
+}
+
+/**
+ * Do something once for a delivery id, and answer a repeat with what the first
+ * one was told. One transaction, so a crash can't store a line and forget that
+ * it did.
+ */
+export function deliverOnce<T>(key: string, work: () => T, at = Date.now()): T {
+	return db.transaction(() => {
+		const held = db.prepare('SELECT answer FROM deliveries WHERE key = ?').get(key) as
+			{ answer: string } | undefined;
+		if (held) return JSON.parse(held.answer) as T;
+
+		const answer = work();
+		db.prepare('INSERT INTO deliveries (key, answer, at) VALUES (?, ?, ?)').run(
+			key,
+			JSON.stringify(answer),
+			at
+		);
+		return answer;
+	})();
 }
 
 /** Which work a session belongs to, for the routes that start from a line. */

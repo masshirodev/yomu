@@ -22,7 +22,7 @@ the staged files, `pre-push` checks the hooks are armed, typechecks and runs
 `yarn run <name>`, never bare `yarn <name>`. `doc/TESTING.md` says what runs
 where; CI (`.github/workflows/ci.yml`) runs every suite on each push to `main`.
 
-**Coverage is held at 38%** (lines, branches, functions and statements, over
+**Coverage is held at 47%** (lines, branches, functions and statements, over
 `src/lib`): what yomu held when hajime adopted it. A change that drops it
 adds the tests in the same commit; the floor is raised, never lowered.
 

@@ -1,5 +1,5 @@
 # The release tier of doc/TESTING.md on every push to main and every pull
-# request: lint, the typecheck, the unit suite with its 38% coverage floor, and
+# request: lint, the typecheck, the unit suite with its 47% coverage floor, and
 # the browser suite with the design sweep. The repository is public, so Actions
 # minutes are free and this is where its CI belongs.
 #
@@ -41,7 +41,7 @@ jobs:
       # Ubuntu, unlike the workstation, needs the browser's system libraries.
       - run: npx playwright install --with-deps chromium
         working-directory: yomu
-      - name: Unit suite, 38% floor
+      - name: Unit suite, 47% floor
         run: yarn run test:coverage
         working-directory: yomu
       - name: Browser suite and design sweep
