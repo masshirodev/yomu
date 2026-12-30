@@ -17,13 +17,15 @@ Files to read:
   second press
 - `src/lib/components/NamePanel.svelte`: the characters' names and their readings
 
-Three pictures of the real thing come with this brief:
+Five pictures of the real thing come with this brief:
 
 - `unfolded-no-buttons.jpg`: the game on my phone, nothing over it
 - `unfolded-gamehub-buttons.jpg`: the same, with the on-screen gamepad showing
 - `unfolded-speaker-and-test-overlay.jpg`: a line with a speaker's name, and my throwaway test app
   on top. **Its look is not a starting point.** Its panel covers the character's face, which is
   what this design has to avoid.
+- `unfolded-ds-emulator-dialogue.jpg` and `unfolded-ds-emulator-menu.jpg`: a Nintendo DS game in an
+  emulator, a different layout altogether (below), with the same test app on top
 
 Card: `c122` ("Read VNs on the phone: a screen-reading (OCR) source for yomu on Android, no
 root").
@@ -56,6 +58,14 @@ don't put anything essential in those side bars.
 
 **The space under the game isn't always free.** With a PC game, an on-screen gamepad can fill it
 (see the picture). So the design may use that space, but has to work without it.
+
+**The game isn't always 16:9 with its text at the bottom.** Emulated games are the other half of what
+I play. A DS game unfolded is two screens, one above the other, about 471 dp wide in the middle, with
+the emulator's own buttons in the bars on both sides, and some half see-through over the game. Its
+dialogue is at the bottom of the **upper** screen, so near the middle of the phone, with art above and
+below it. The lower screen is a touch screen: a tap there is a move in the game. Its characters are
+bigger, about 23 dp, and drawn in coarse pixels. So nothing can assume where the text is, or which
+side of it is free: the card and the control find their place from the boxes I marked.
 
 ## Two modes
 
@@ -211,7 +221,8 @@ covered can be judged.
     portrait (369 x 905) and unfolded.
 13. Each of the five ways it stops.
 14. Board 1 with text at 200%.
-15. A page of notes: how a tap finds its word, how long anything stays, what moves and how, the
+15. The DS layout, unfolded: Study with a card open, Translate finished, and the control at rest.
+16. A page of notes: how a tap finds its word, how long anything stays, what moves and how, the
     order a screen reader follows, and what you changed from the reader's look and why.
 
 Before you finish, render every page and board you drew, at each width and
