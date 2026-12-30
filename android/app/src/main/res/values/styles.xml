@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- What lies over the game is dark in both of the phone's themes: it is seen beside a game, not beside the phone. -->
+	<style name="Overlay" parent="@android:style/Theme.DeviceDefault">
+		<item name="android:forceDarkAllowed">false</item>
+	</style>
+
+	<style name="MenuRow">
+		<item name="android:layout_width">232dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:paddingHorizontal">14dp</item>
+		<item name="android:paddingVertical">8dp</item>
+		<item name="android:gravity">center_vertical|start</item>
+		<item name="android:background">?android:attr/selectableItemBackground</item>
+		<item name="android:textColor">@color/text</item>
+		<item name="android:textSize">15sp</item>
+	</style>
+</resources>

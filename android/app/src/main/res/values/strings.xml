@@ -1,6 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="app_name">yomu</string>
-	<string name="nothing_yet">yomu is installed. This version can’t read a game yet.</string>
 	<string name="reader_about">Reads the text you mark in the games you choose, while they are open. The pictures it takes never leave the phone.</string>
+
+	<string name="tab_study">yomu: Study is on. Opens the menu</string>
+	<string name="tab_paused">yomu is paused. Opens the menu</string>
+	<string name="tab_needs_you">yomu: something needs you. Opens the menu</string>
+	<string name="tab_keeps_off">Keeps off the game’s text</string>
+
+	<string name="menu_title">yomu menu</string>
+	<string name="menu_pause">Pause yomu</string>
+	<string name="menu_resume">Start reading again</string>
+	<string name="menu_mark">Mark the game’s text</string>
+	<string name="menu_mark_again">Mark the text again</string>
+	<string name="menu_leave">Leave: no yomu in this game</string>
+
+	<string name="mark_box">The box around the game’s text</string>
+	<string name="mark_drag">Drag a side, a corner, or the whole box</string>
+	<string name="mark_drag_small">Drag the box</string>
+	<string name="mark_drag_how">Keep it close to the words, with room for the longest line. You can grab from outside the box.</string>
+	<string name="mark_next">Next</string>
+	<string name="mark_buttons">Move without dragging</string>
+	<string name="mark_buttons_small">Use buttons</string>
+	<string name="mark_cancel">Cancel</string>
+	<string name="mark_with_buttons">Move the box with buttons</string>
+	<string name="mark_step">Each press moves it by 1. Hold the button to go faster.</string>
+	<string name="mark_drag_instead">Drag instead</string>
+	<string name="part_whole">Whole box</string>
+	<string name="part_left">Left</string>
+	<string name="part_right">Right</string>
+	<string name="part_top">Top</string>
+	<string name="part_bottom">Bottom</string>
+	<string name="move_left">Move left by 1</string>
+	<string name="move_right">Move right by 1</string>
+	<string name="move_up">Move up by 1</string>
+	<string name="move_down">Move down by 1</string>
+
+	<string name="check_title">Is this what the game says?</string>
+	<string name="check_yes">Yes, start reading</string>
+	<string name="check_adjust">Adjust the box</string>
+	<string name="check_nothing">yomu found no text in the box</string>
+	<string name="check_nothing_how">Adjust the box so it holds the game’s words. If no words are showing right now, you can start anyway.</string>
+
+	<string name="moved_title">yomu moved your box to this screen</string>
+	<string name="moved_reads">It reads: %s</string>
+	<string name="moved_fits">It fits</string>
+	<string name="moved_adjust">Adjust</string>
+
+	<string name="games_service_off">yomu can’t read yet. Turn it on in Android’s accessibility settings.</string>
+	<string name="games_service_open">Open accessibility settings</string>
+	<string name="games_title">Choose the games to read</string>
+	<string name="games_how">Then open one, press yomu’s mark at the edge of the screen, and mark the game’s text. yomu looks at no other app.</string>
 </resources>

@@ -5,9 +5,9 @@ it. The project is `android/`; what it sends goes to `/api/phone`
 ([`PHONE-API.md`](PHONE-API.md)). The drawing it is built from is
 `doc/handoffs/PHONE-OVERLAY-2.zip`, round 2 winning where the rounds disagree.
 
-**So far** the service reads a game's marked text and knows its lines, and
-nothing draws them yet: there is no way in the app to choose a game or mark its
-text. Its board is `yomu`, the cards labelled `Phone`.
+**So far** you can choose games in the app, mark a game's text over the game, and
+pause or leave from the tab at the screen's edge. The service reads that text and
+knows its lines; no panel shows them yet. Its board is `yomu`, the cards labelled `Phone`.
 
 ## Two modules
 
@@ -56,8 +56,41 @@ under two thirds, right above a row, is dropped.
   letter off (はい, はいは), and the text alone can't say which.
 - `Gone`: two readings in a row that aren't it. One proves nothing.
 
-A touch on the game means the next line is a new one: call `forget()`. The panels
-bring the touches; until then nothing calls it.
+A touch on the game means the next line is a new one: `ReaderService` calls
+`forget()` and drops a reading begun before the touch.
+
+## Over the game
+
+Everything drawn over a game belongs to one `Overlay`, made when the game comes to
+the front and closed when it leaves or the screen changes shape. `Layer` gives
+each thing **a window of its own size**, so a touch anywhere else reaches the
+game. Places are screen pixels throughout, the same as in the pictures.
+
+| Piece                | Where  | What                                                             |
+| -------------------- | ------ | ---------------------------------------------------------------- |
+| `Tab`, `TabMoving`   | `app`  | The mark at the edge: press or hold for the menu, drag to move   |
+| `TabPlace`           | `core` | Where it may rest: at an edge, off the game's text               |
+| `Room`               | `core` | The empty space around a game, told from the picture alone       |
+| `stripBy`            | `core` | Where a panel goes when there is none                            |
+| `Marking`, `BoxView` | `app`  | Marking the text, over the whole screen                          |
+| `BoxEditor`          | `core` | Which handle a finger takes, and where the box may go            |
+| `Panel`, `Flow`      | `app`  | A dark panel with words and buttons, wrapping on a narrow screen |
+
+- **Touches on the game** are heard, not caught, through
+  `FLAG_WATCH_OUTSIDE_TOUCH`. Android says only that there was one, at 0, 0. A
+  window whose view is `INVISIBLE` hears nothing.
+- **The back gesture** starts at the same edge as the tab. The tab claims its own
+  48 dp of it with `systemGestureExclusionRects`. **Not yet proved on a phone:** no
+  emulator tried has a working back swipe, so the test for it is skipped there.
+- **`Room`** looks for dark, plain squares joined to the screen's edge. A
+  gamepad's faint buttons aren't plain, so no panel lands on them. The largest
+  piece that isn't empty is the game's own picture.
+- **Marking takes every touch**, over a picture of the game standing still.
+- **A new shape of screen** (folded, turned): the box marked on another shape is
+  put in the same part of the game's picture, and once text can be read there
+  yomu asks if it fits.
+- **A game with no box** shows the dot on the tab. Marking doesn't open by itself,
+  because a game starts on a title screen with nothing to mark.
 
 **What leaves the phone:** no picture, ever. ML Kit also reports statistics about
 each reading to Google; the manifest takes out the parts that send them, so its
@@ -92,7 +125,8 @@ scripts/android-emulator.sh picture.png      # what the reader sees in a picture
 ```
 
 They need an emulator with Android 14 or newer already running, and CI doesn't
-run them: run the first after changing anything in `app` that reads. They refuse
+run them: run the first after changing anything in `app` that reads or draws. It
+leaves pictures of the marking screens in the emulator's `Download`, to look at. They refuse
 a real phone, whose accessibility services they would switch.
 
 **The repository is public:** no game's picture or text in it, tests included.

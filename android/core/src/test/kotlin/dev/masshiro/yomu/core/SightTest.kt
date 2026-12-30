@@ -7,6 +7,7 @@ import kotlin.test.assertNull
 class SightTest {
 	private val sight = Sight()
 	private val read = Look.Read(Reading.NOTHING)
+	private val words = Look.Read(Reading.of(listOf(listOf(Glyph("古", Box(0, 0, 50, 50))))))
 
 	@Test
 	fun `no text in the box is not trouble`() {
@@ -22,10 +23,17 @@ class SightTest {
 	}
 
 	@Test
-	fun `a fade is not trouble, however long, once the game has been seen`() {
-		sight.next(read, 0)
+	fun `a fade is not trouble, however long, once words were seen`() {
+		sight.next(words, 0)
 		assertNull(sight.next(Look.Flat, 400))
 		assertNull(sight.next(Look.Flat, 60_000))
+	}
+
+	@Test
+	fun `an icon while the game opens doesn't hide that it can't be read`() {
+		sight.next(read, 0)
+		sight.next(Look.Flat, 400)
+		assertEquals(Trouble.ONLY_BLACK, sight.next(Look.Flat, 10_400))
 	}
 
 	@Test

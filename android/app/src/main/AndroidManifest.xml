@@ -3,6 +3,14 @@
 	xmlns:tools="http://schemas.android.com/tools">
 	<uses-permission android:name="android.permission.INTERNET" />
 
+	<!-- To list the apps a game can be chosen from. -->
+	<queries>
+		<intent>
+			<action android:name="android.intent.action.MAIN" />
+			<category android:name="android.intent.category.LAUNCHER" />
+		</intent>
+	</queries>
+
 	<!-- No backup: what the app holds is a token and a reading history. -->
 	<application
 		android:allowBackup="false"

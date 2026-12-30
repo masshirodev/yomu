@@ -22,6 +22,7 @@ import dev.masshiro.yomu.core.Look
 import dev.masshiro.yomu.core.Reading
 import dev.masshiro.yomu.core.Sight
 import dev.masshiro.yomu.core.Trouble
+import dev.masshiro.yomu.core.moved
 
 /**
  * Reads the marked box of a chosen game while that game is in front, and nothing
@@ -36,10 +37,75 @@ class ReaderService : AccessibilityService() {
 	private var watch: Watch? = null
 	private val nextStep = Runnable { step() }
 
+	/** Games the player paused; they stay so until started again, or until the phone is restarted. */
+	private val paused = HashSet<String>()
+
 	/** One game on one shape of screen, from when it came to the front until it leaves. */
-	private class Watch(val game: String, val screen: Box) {
+	private inner class Watch(val game: Overlay.Game) : Overlay.Asks {
 		val lines = LineKeeper()
 		val sight = Sight()
+		val overlay = Overlay(this@ReaderService, settings, game, this)
+		/** A picture is being read, or the next is due. */
+		var busy = false
+		/** Goes up with every touch on the game: a reading begun before it is of the old line. */
+		var touches = 0
+
+		override fun pause(paused: Boolean) {
+			if (paused) this@ReaderService.paused += game.name else this@ReaderService.paused -= game.name
+			Log.i(TAG, if (paused) "paused" else "resumed")
+			overlay.paused = paused
+			lines.forget()
+			step()
+		}
+
+		override fun leave() {
+			settings.games -= game.name
+			stop()
+		}
+
+		/** Where a box from another shape of screen would be on this one, until the player says. */
+		var guess: Box? = null
+		private var guessing = false
+
+		override fun shot(then: (Shot?) -> Unit) {
+			// What is being read now is of before.
+			touches++
+			lines.forget()
+			val eyes = eyes
+			val window = front()
+			if (eyes == null || window == null) return then(null)
+			eyes.shot(window.id, window.box(), game.screen, dp(8)) { shot -> main.post { if (watch === this) then(shot) } }
+		}
+
+		override fun read(shot: Shot, box: Box, then: (String) -> Unit) {
+			eyes?.read(shot, box) { reading -> main.post { if (watch === this) then(reading.text) } }
+		}
+
+		override fun marked() {
+			guess = null
+			step()
+		}
+
+		/** The game has a box, but for another shape: finds the same place here. */
+		fun guess() {
+			val (box, picture) = settings.elsewhere(game) ?: return
+			if (guessing) return
+			guessing = true
+			shot { shot ->
+				val here = shot?.room?.game
+				if (here == null) {
+					guessing = false
+					return@shot again(EVERY * 5)
+				}
+				guess = box.moved(picture, here).within(game.screen)?.also { overlay.guess(it, shot) }
+				step()
+			}
+		}
+
+		override fun touchedGame() {
+			touches++
+			lines.forget()
+		}
 	}
 
 	private val screenOn = object : BroadcastReceiver() {
@@ -68,11 +134,12 @@ class ReaderService : AccessibilityService() {
 	}
 
 	private fun lookAround() {
-		if (watch == null) step()
+		if (watch?.busy != true) step()
 	}
 
 	private fun stop() {
 		main.removeCallbacksAndMessages(null)
+		watch?.overlay?.close()
 		if (watch != null) Log.i(TAG, "stopped")
 		watch = null
 	}
@@ -82,27 +149,31 @@ class ReaderService : AccessibilityService() {
 		val window = front()
 		if (window == null || !awake()) return stop()
 		// Now and then Android can't say yet whose window it is, and nothing tells us when it can.
-		val game = window.root?.packageName?.toString() ?: return again(EVERY)
-		if (game !in settings.games) return stop()
+		val name = window.root?.packageName?.toString() ?: return again(EVERY)
+		if (name !in settings.games) return stop()
 
-		val screen = getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds.box()
 		// Folding or turning the phone moves everything: start over for the new shape.
-		if (watch?.game != game || watch?.screen != screen) {
+		val game = Overlay.Game(name, getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds.box())
+		if (watch?.game != game) {
 			stop()
-			// Nothing marked yet: the next window change looks again.
-			if (settings.box(game, screen) == null) return
-			watch = Watch(game, screen)
+			watch = Watch(game).also { it.overlay.paused = name in paused }
 			Log.i(TAG, "reading")
 		}
 		val current = watch ?: return
-		val box = settings.box(game, screen) ?: return stop()
+		val marked = settings.box(game)
+		if (marked == null) current.overlay.needsYou = true
+		current.busy = false
+		if (current.overlay.marking || name in paused) return
+		val box = marked ?: current.guess ?: return current.guess()
+		current.busy = true
 		val started = SystemClock.elapsedRealtime()
 		val keeps = settings.keepsReadings
-		eyes.look(window.id, Rect().also(window::getBoundsInScreen).box(), box) { look, part ->
-			if (keeps) kept.look(game, look, part)
+		val touches = current.touches
+		eyes.look(window.id, window.box(), box) { look, part ->
+			if (keeps) kept.look(name, look, part)
 			main.post {
 				if (watch !== current) return@post
-				seen(current, look, keeps)
+				if (current.touches == touches && name !in paused) seen(current, look, keeps)
 				val spent = SystemClock.elapsedRealtime() - started
 				again(maxOf(0, EVERY - spent))
 			}
@@ -117,6 +188,12 @@ class ReaderService : AccessibilityService() {
 	private fun seen(watch: Watch, look: Look, keeps: Boolean) {
 		val before = watch.sight.trouble
 		val trouble = watch.sight.next(look, SystemClock.elapsedRealtime())
+		if (settings.box(watch.game) == null) {
+			// A guess is only worth asking about once text is there to show.
+			if (look is Look.Read && look.reading.text.isNotEmpty() && !watch.overlay.marking) watch.overlay.ask(look.reading.text)
+			return
+		}
+		watch.overlay.needsYou = trouble != null
 		if (trouble != before) onTrouble(trouble)
 		val reading = when (look) {
 			is Look.Read -> look.reading
@@ -134,7 +211,7 @@ class ReaderService : AccessibilityService() {
 		Log.i(TAG, "line ${event.javaClass.simpleName}")
 	}
 
-	/** Where the owner will be told; null when it works again. */
+	/** Null when it works again. What went wrong is only in the log so far. */
 	private fun onTrouble(trouble: Trouble?) {
 		Log.i(TAG, "trouble $trouble")
 	}
@@ -142,9 +219,11 @@ class ReaderService : AccessibilityService() {
 	/** The largest app on the screen, so a small floating one over the game isn't taken for it. */
 	private fun front(): AccessibilityWindowInfo? =
 		windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-			.maxByOrNull { Rect().also(it::getBoundsInScreen).box().run { width.toLong() * height } }
+			.maxByOrNull { it.box().run { width.toLong() * height } }
 
 	private fun awake() = getSystemService(PowerManager::class.java).isInteractive
+
+	private fun AccessibilityWindowInfo.box() = Rect().also(::getBoundsInScreen).box()
 
 	private fun Rect.box() = Box(left, top, right, bottom)
 

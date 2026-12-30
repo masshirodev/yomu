@@ -22,8 +22,8 @@ enum class Trouble { REFUSED, ONLY_BLACK, BOX_OUTSIDE, NO_PICTURE }
 
 /**
  * Tells a game that can't be read from one that merely isn't showing anything
- * now. A fade to black and one failed picture are ordinary; a game that has
- * been nothing but one colour since it was opened is not.
+ * now. A fade to black and one failed picture are ordinary; a game that stays
+ * one colour and has never shown a word is not. An icon while it opens is no word.
  */
 class Sight {
 	var trouble: Trouble? = null
@@ -38,7 +38,7 @@ class Sight {
 			Look.Refused, Look.BoxOutside -> 0L
 			is Look.Failed -> FAILING_FOR
 		}
-		if (look is Look.Read) seen = true
+		if (look is Look.Read && look.reading.text.isNotEmpty()) seen = true
 		if (patience == null) {
 			since = null
 			trouble = null

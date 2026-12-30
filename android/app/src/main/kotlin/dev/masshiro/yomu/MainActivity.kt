@@ -1,12 +1,55 @@
 package dev.masshiro.yomu
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
+import android.view.View
+import android.view.accessibility.AccessibilityManager
+import android.widget.ArrayAdapter
+import android.widget.ListView
+import java.text.Collator
 
-/** The app's own screen. Reading happens over the game, not here. */
+/** The app's own screen: which games to read. Reading happens over the game, not here. */
 class MainActivity : Activity() {
+	private class App(val name: String, val label: String) {
+		override fun toString() = label
+	}
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		setContentView(R.layout.main)
+		val list = findViewById<ListView>(R.id.games)
+		val head = View.inflate(this, R.layout.games_head, null)
+		head.findViewById<View>(R.id.open_settings).setOnClickListener { startActivity(Intent(ACTION_ACCESSIBILITY_SETTINGS)) }
+		list.addHeaderView(head, null, false)
 	}
+
+	override fun onResume() {
+		super.onResume()
+		findViewById<View>(R.id.service_off).visibility = if (reads()) View.GONE else View.VISIBLE
+		val settings = Settings(this)
+		val list = findViewById<ListView>(R.id.games)
+		// The chosen ones first; a chosen game can also be left from its own menu, so this is read anew each time.
+		val chosen = settings.games
+		val apps = apps().sortedByDescending { it.name in chosen }
+		list.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_multiple_choice, apps)
+		apps.forEachIndexed { at, app -> list.setItemChecked(at + list.headerViewsCount, app.name in chosen) }
+		list.setOnItemClickListener { _, _, at, _ ->
+			val app = apps[at - list.headerViewsCount]
+			if (list.isItemChecked(at)) settings.games += app.name else settings.games -= app.name
+		}
+	}
+
+	private fun apps(): List<App> =
+		packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+			.map { App(it.activityInfo.packageName, it.loadLabel(packageManager).toString()) }
+			.filter { it.name != packageName }
+			.distinctBy { it.name }
+			.sortedWith(compareBy(Collator.getInstance()) { it.label })
+
+	private fun reads() = getSystemService(AccessibilityManager::class.java)
+		.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+		.any { it.resolveInfo.serviceInfo.packageName == packageName }
 }

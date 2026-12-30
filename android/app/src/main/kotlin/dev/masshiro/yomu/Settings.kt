@@ -3,6 +3,8 @@ package dev.masshiro.yomu
 import android.content.Context
 import android.content.SharedPreferences
 import dev.masshiro.yomu.core.Box
+import dev.masshiro.yomu.core.Side
+import dev.masshiro.yomu.core.TabPlace
 
 /** What the owner chose, kept on the phone. A game is its package name. */
 class Settings(context: Context) {
@@ -23,12 +25,31 @@ class Settings(context: Context) {
 		}
 
 	/** Where the text stands in a game, on a screen of this size: folded, open and turned differ. */
-	fun box(game: String, screen: Box): Box? =
-		store.getString(key(game, screen), null)?.split(',')?.map(String::toInt)?.let { (l, t, r, b) -> Box(l, t, r, b) }
+	fun box(game: Overlay.Game): Box? = numbers("box", game)?.let { (l, t, r, b) -> Box(l, t, r, b) }
 
-	fun mark(game: String, screen: Box, box: Box) {
-		store.edit().putString(key(game, screen), "${box.left},${box.top},${box.right},${box.bottom}").apply()
+	/** [picture] is where the game's own picture is on that screen, to find the same place on another shape. */
+	fun mark(game: Overlay.Game, box: Box, picture: Box = game.screen) = keep(
+		"box", game, box.left, box.top, box.right, box.bottom, picture.left, picture.top, picture.right, picture.bottom,
+	)
+
+	/** A box this game has on some other shape of screen, and where its picture was there. */
+	fun elsewhere(game: Overlay.Game): Pair<Box, Box>? = store.all.entries
+		.firstOrNull { (key, _) -> key.startsWith("box ${game.name} ") && key != key("box", game) }
+		?.let { (_, numbers) -> (numbers as String).split(',').map(String::toInt) }
+		?.let { Box(it[0], it[1], it[2], it[3]) to Box(it[4], it[5], it[6], it[7]) }
+
+	/** Where the player put the tab, if they did. */
+	fun tab(game: Overlay.Game): TabPlace? =
+		numbers("tab", game)?.let { (side, top) -> TabPlace(Side.entries[side], top) }
+
+	fun keepTab(game: Overlay.Game, place: TabPlace) = keep("tab", game, place.side.ordinal, place.top)
+
+	private fun numbers(what: String, game: Overlay.Game) =
+		store.getString(key(what, game), null)?.split(',')?.map(String::toInt)
+
+	private fun keep(what: String, game: Overlay.Game, vararg numbers: Int) {
+		store.edit().putString(key(what, game), numbers.joinToString(",")).apply()
 	}
 
-	private fun key(game: String, screen: Box) = "box $game ${screen.width}x${screen.height}"
+	private fun key(what: String, game: Overlay.Game) = "$what ${game.name} ${game.screen.width}x${game.screen.height}"
 }

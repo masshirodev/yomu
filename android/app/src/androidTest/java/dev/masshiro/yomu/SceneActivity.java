@@ -8,8 +8,11 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.window.OnBackInvokedDispatcher;
 
 /**
  * A drawn "game" for the tests, in an app of its own. Java, because an app under
@@ -32,7 +35,15 @@ public class SceneActivity extends Activity {
 			protected void onDraw(Canvas canvas) {
 				paintScene(canvas);
 			}
+
+			@Override
+			public boolean onTouchEvent(MotionEvent event) {
+				if (event.getActionMasked() == MotionEvent.ACTION_DOWN) Log.i("yomu-scene", "touch");
+				return true;
+			}
 		});
+		getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+			OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> Log.i("yomu-scene", "back"));
 	}
 
 	@Override

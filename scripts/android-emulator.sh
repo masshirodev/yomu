@@ -20,6 +20,12 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 "$ADB" install -r "$HERE/android/app/build/outputs/apk/debug/app-debug.apk"
 "$ADB" install -r "$HERE/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
 
+# On a busy computer the emulator's own apps hang, and Android's "isn't responding"
+# hides every app from yomu.
+"$ADB" shell settings put global hide_error_dialogs 1
+HUNG=$("$ADB" shell dumpsys window | sed -n 's/.*mCurrentFocus=.*Application Not Responding: \([^}]*\)}.*/\1/p' | tr -d '\r')
+[ -z "$HUNG" ] || "$ADB" shell am force-stop "$HUNG"
+
 # am instrument exits 0 whatever happened, so its words decide.
 run() {
 	OUT=$("$ADB" shell am instrument -w -e class "dev.masshiro.yomu.$1" "$APP.test/androidx.test.runner.AndroidJUnitRunner")
