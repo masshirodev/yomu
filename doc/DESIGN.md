@@ -33,3 +33,7 @@ stay there; this file records the decisions about how the repository works.
   and husky; yarn runs both on every install, so nothing changed for a reader.
 - **Held by hajime since 2026-10-28** (`.hajime.json`), at a coverage floor of
   38%: what `src/lib` held then, its components untested. The floor only rises.
+- **One copy, for ever** (`"scale": "single"` in `.hajime.json`, 2026-12-30):
+  one SQLite file and one reader, with live lines sent from the process that
+  took them in. A second copy would need a shared database and a shared
+  stream first.

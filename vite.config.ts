@@ -19,6 +19,9 @@ export default defineConfig({
 	// gets its own so it never meets a running dev server (AGENTS.local.md).
 	preview: { port: 42149, strictPort: true },
 	test: {
+		// Points TMPDIR into one folder per run and removes it afterwards, so a
+		// spec's leftovers never pile up in /tmp (RAM on the workstation).
+		globalSetup: ['./tests/setup/run-root.ts'],
 		// The floor (doc/TESTING.md, "Coverage"): what src/lib held when yomu was
 		// adopted by hajime, the lowest of the four metrics rounded down. Over
 		// src/lib, where the logic lives: a route is a page, held by the design
