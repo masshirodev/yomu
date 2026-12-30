@@ -139,6 +139,10 @@ forward-auth like the rest of the homelab.
 cd ../ansible && ansible-playbook playbooks/deploy.yml -e service=yomu
 ```
 
+That needs Docker's `buildx` plugin on the VPS, which it lacks (2026-12-30), and
+`yomu/.env` with the tokens. Without the plugin, `scripts/deploy-image.sh` builds
+the image on the workstation from `main` and sends it over.
+
 The image builds kotoba in from `../kotoba` (compose's `additional_contexts`;
 by hand, `docker build --build-context kotoba=../kotoba .`), so the host
 building it needs a checkout of `masshirodev/kotoba` beside yomu.
