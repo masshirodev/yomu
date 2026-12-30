@@ -5,8 +5,9 @@ it. The project is `android/`; what it sends goes to `/api/phone`
 ([`PHONE-API.md`](PHONE-API.md)). The drawing it is built from is
 `doc/handoffs/PHONE-OVERLAY-2.zip`, round 2 winning where the rounds disagree.
 
-**So far** the app installs, opens and says it can't read yet. Its board is
-`yomu`, the cards labelled `Phone`.
+**So far** the service reads a game's marked text and knows its lines, and
+nothing draws them yet: there is no way in the app to choose a game or mark its
+text. Its board is `yomu`, the cards labelled `Phone`.
 
 ## Two modules
 
@@ -23,6 +24,50 @@ an accessibility service, not screens.
 It needs Android 14 (`minSdk` 34), whose `takeScreenshotOfWindow` leaves yomu's
 own drawing out of the picture.
 
+## From the screen to a line
+
+`ReaderService` is an accessibility service. While a chosen game is in front it
+takes a picture of **that game's window** every 0.4 s (Android refuses one within
+0.33 s of the last), reads the marked box with ML Kit on the phone, and passes
+the result on. In any other app, or with the screen off, it takes none.
+
+| Piece        | Where  | What                                                                         |
+| ------------ | ------ | ---------------------------------------------------------------------------- |
+| `Eyes`       | `app`  | One picture, one `Look`. A picture whose box hasn't changed isn't read again |
+| `Frame`      | `core` | Screen places to picture places and back                                     |
+| `Reading`    | `core` | Characters with their places, rows in order, without the furigana            |
+| `Sight`      | `core` | Tells a game that can't be read from a fade or one failed picture            |
+| `LineKeeper` | `core` | Turns readings into lines, each told once                                    |
+| `Settings`   | `app`  | The chosen games, and the box for each game **and screen size**              |
+| `Kept`       | `app`  | The debug record, below                                                      |
+
+**Furigana** is told by size and place: the reader reports it as a row of its
+own, 0.45 to 0.58 as tall as the row under it and nearly touching it. Anything
+under two thirds, right above a row, is dropped.
+
+**A line** counts once it has been read twice. `LineKeeper` tells four things:
+
+- `Appeared`: a new line.
+- `Grew`: the same line with more after it. When the more is a new row, letters
+  read before keep their first reading, because a second row makes the reader see
+  the first one worse.
+- `Reread`: within a quarter of the letters of the line on screen, told once for
+  each reading. It is either the same line read differently or a real new line one
+  letter off (はい, はいは), and the text alone can't say which.
+- `Gone`: two readings in a row that aren't it. One proves nothing.
+
+A touch on the game means the next line is a new one: call `forget()`. The panels
+bring the touches; until then nothing calls it.
+
+**What leaves the phone:** no picture, ever. ML Kit also reports statistics about
+each reading to Google; the manifest takes out the parts that send them, so its
+`Transport backend 'cct' is not registered` in the log is expected.
+
+**Looking into a misread:** `Settings.keepsReadings`, off by default, keeps each
+changed reading with its places and its picture in
+`Android/data/dev.masshiro.yomu/files/readings`. Nothing deletes them but you.
+Without it the log says only that a line came, never its text.
+
 ## Building and testing
 
 ```sh
@@ -38,9 +83,17 @@ JDK 17 or newer and an SDK at `ANDROID_HOME` or in `local.properties`.
 
 `core` has a floor of **95%** for lines, branches and methods, checked by
 `./gradlew check`. It is raised, never lowered. `app` has lint, with every
-warning an error, and no floor: what it does is seen on the emulator or the
-phone. CI runs `check` and a debug build on every push (`android` in
+warning an error, and no floor: what it does is tested on an emulator. CI runs `check` and a debug build on every push (`android` in
 `.github/workflows/ci.yml`).
+
+```sh
+scripts/android-emulator.sh                  # the real service over a drawn game
+scripts/android-emulator.sh picture.png      # what the reader sees in a picture
+```
+
+They need an emulator with Android 14 or newer already running, and CI doesn't
+run them: run the first after changing anything in `app` that reads. They refuse
+a real phone, whose accessibility services they would switch.
 
 **The repository is public:** no game's picture or text in it, tests included.
 

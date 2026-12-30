@@ -1,0 +1,44 @@
+#!/bin/sh
+# Tests the phone app on the emulator that is running (doc/ANDROID.md, "Tests").
+#
+#   scripts/android-emulator.sh                  the reading service, over a drawn game
+#   scripts/android-emulator.sh picture.png ...  prints what the reader sees in these pictures
+#
+# ANDROID_SERIAL names the device when there is more than one. Never the phone:
+# the tests switch its accessibility services.
+set -eu
+ADB=${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools/adb
+APP=dev.masshiro.yomu.debug
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+
+[ "$("$ADB" shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ] || {
+	echo "Not an emulator, or none is running" >&2
+	exit 1
+}
+
+(cd "$HERE/android" && ./gradlew -q assembleDebug assembleDebugAndroidTest)
+"$ADB" install -r "$HERE/android/app/build/outputs/apk/debug/app-debug.apk"
+"$ADB" install -r "$HERE/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+
+# am instrument exits 0 whatever happened, so its words decide.
+run() {
+	OUT=$("$ADB" shell am instrument -w -e class "dev.masshiro.yomu.$1" "$APP.test/androidx.test.runner.AndroidJUnitRunner")
+	echo "$OUT"
+	case $OUT in *"OK ("*) ;; *) exit 1 ;; esac
+}
+
+if [ $# = 0 ]; then
+	run ReaderServiceTest
+	exit
+fi
+
+"$ADB" shell "run-as $APP rm -rf files/pictures; run-as $APP mkdir -p files/pictures"
+for picture in "$@"; do
+	"$ADB" push -q "$picture" /data/local/tmp/yomu-picture
+	"$ADB" shell "chmod 644 /data/local/tmp/yomu-picture
+run-as $APP cp /data/local/tmp/yomu-picture 'files/pictures/$(basename "$picture")'"
+done
+"$ADB" logcat -c
+run ReadPictures
+"$ADB" shell "run-as $APP rm -rf files/pictures; rm -f /data/local/tmp/yomu-picture"
+"$ADB" logcat -d -v raw -s yomu-read

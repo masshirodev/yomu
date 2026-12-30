@@ -2,4 +2,5 @@
 <resources>
 	<string name="app_name">yomu</string>
 	<string name="nothing_yet">yomu is installed. This version can’t read a game yet.</string>
+	<string name="reader_about">Reads the text you mark in the games you choose, while they are open. The pictures it takes never leave the phone.</string>
 </resources>

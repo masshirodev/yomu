@@ -41,6 +41,7 @@ android {
 		versionName = release
 		// The phone, and the emulator.
 		ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 	}
 
 	signingConfigs {
@@ -73,6 +74,8 @@ android {
 		// These two say a newer version exists, so a build that passed yesterday
 		// would fail today with nothing changed.
 		disable += listOf("GradleDependency", "AndroidGradlePluginVersion", "OldTargetApi")
+		// ML Kit brings AndroidX with it; the app itself keeps to the platform.
+		disable += "UseKtx"
 	}
 }
 
@@ -85,4 +88,9 @@ kotlin {
 
 dependencies {
 	implementation(project(":core"))
+	// The bundled reader: it works offline and no picture leaves the phone.
+	implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
+
+	androidTestImplementation("androidx.test:runner:1.6.2")
+	androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
