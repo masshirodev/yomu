@@ -7,4 +7,5 @@ rather than by eye.
 
 | Handoff | Brief | What it claims about the repository | Implemented |
 | ------- | ----- | ----------------------------------- | ----------- |
-| `PHONE-OVERLAY.zip` | `PHONE-OVERLAY.md` | That yomu can tell which space around the game is free (unproven); that Android's back gesture leaves the tab alone (unproven); that a finger held on the English can be noticed without taking the tap from the game (doubtful) | No, waiting for round 2 (`PHONE-OVERLAY-2.md`) |
+| `PHONE-OVERLAY.zip` | `PHONE-OVERLAY.md` | That yomu can tell which space around the game is free (unproven); that Android's back gesture leaves the tab alone (unproven) | No. Read with round 2, which wins where they disagree (its board 27b lists what changes; the hold in 8f is dropped) |
+| `PHONE-OVERLAY-2.zip` | `PHONE-OVERLAY-2.md` | The whole canvas, both rounds. That a hold of 300 ms and a drag of 8 dp are told apart from a tap in real use (unproven); that yomu can notice it keeps misreading the same place (25e, nothing does this yet) | No |
