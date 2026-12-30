@@ -36,3 +36,8 @@ temp/
 coverage/
 playwright-report/
 test-results
+
+# Gradle's output. Also in android/.gitignore; Prettier and ESLint read only
+# this one, and Gradle's reports hold HTML and JavaScript.
+/android/.gradle/
+/android/**/build/

@@ -7,6 +7,8 @@
 | Unit    | `src/**/*.{test,spec}.ts` | Vitest, Node                           |
 | Browser | `tests/**/*.e2e.ts`       | Playwright, against a production build |
 
+The phone app has its own, run by Gradle: [`ANDROID.md`](ANDROID.md), "Tests".
+
 There is no component suite yet: the components are held by the design sweep
 alone, which is why the floor over `src/lib` (which counts them) starts low.
 

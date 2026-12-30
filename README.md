@@ -68,7 +68,8 @@ sit beside yomu** wherever yomu is built: `yarn install` there once, and
 Ingest is source-agnostic. The clipboard bridge and the phone app post to
 endpoints of their own over the same code (`src/lib/server/ingest.ts`), and
 nothing downstream knows the difference. The phone's paths and token are in
-[`doc/PHONE-API.md`](doc/PHONE-API.md).
+[`doc/PHONE-API.md`](doc/PHONE-API.md), and the app itself (`android/`) in
+[`doc/ANDROID.md`](doc/ANDROID.md).
 
 Everything yomu knows is scoped to a **work** — one visual novel. Story
 context, character readings, mined vocabulary and reading pace all belong to

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The owner's yomu is plain http on their tailnet, which encrypts it already.
+     A domain-config can't name an address range, so YomuAddress holds the line:
+     it refuses http to anything that isn't private. -->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+	<base-config
+		cleartextTrafficPermitted="true"
+		tools:ignore="InsecureBaseConfiguration" />
+</network-security-config>
