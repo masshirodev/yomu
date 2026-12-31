@@ -6,8 +6,9 @@ it. The project is `android/`; what it sends goes to `/api/phone`
 `doc/handoffs/PHONE-OVERLAY-2.zip`, round 2 winning where the rounds disagree.
 
 **So far** you can connect the app to your yomu, choose games, mark a game's text
-over the game, and tap a word in it to see its card. Nothing is sent to yomu's
-history yet. Its board is `yomu`, the cards labelled `Phone`.
+over the game, tap a word in it to see its card, and choose which of yomu's
+stories the game is. What you read and look up then goes to that story's history.
+Its board is `yomu`, the cards labelled `Phone`.
 
 ## Two modules
 
@@ -118,6 +119,51 @@ leaves everything as it was.
 **What is asked of yomu:** `define`, with the word that was tapped, its
 dictionary form and its reading. A meaning found is kept in `meanings.db`. That
 there is none isn't, because yomu's dictionary can be updated.
+
+**Characters' names are kept whole** (`withNames`), once the game has a story. The
+list is asked for each time the game comes to the front, kept on the phone, and
+used from the next line on. Both sides are held to `tests/fixtures/names.tsv`,
+as with the words.
+
+## From the phone to yomu
+
+| Piece           | Where  | What                                                         |
+| --------------- | ------ | ------------------------------------------------------------ |
+| `Journal`       | `core` | Which readings are one line, and how long each line was read |
+| `Outbox`        | `app`  | Keeps lines and lookups in `outbox.db` until yomu has them   |
+| `YomuClient`    | `core` | Sends them, and says whether to try again                    |
+| `StoryActivity` | `app`  | Which story a game is                                        |
+
+**A line is sent when it is over**, whole: when the next one settles, or when its
+game is left. Its time is when it settled on the screen. If the reader comes back
+to the same line, it goes on, and is sent again under the same id with its longer
+time ([`PHONE-API.md`](PHONE-API.md), "Sending twice").
+
+**Which readings are one line.** What `LineKeeper` can't tell is settled here, and
+a line too many is a smaller loss than a missing one:
+
+- `Grew` is the same line.
+- `Reread` is the same line from eight letters up, or when only marks differ. In a
+  shorter one, one letter can make another line (はい, はいは), so it is a new one.
+- After a touch, a pause or a time away, the same words are the old line if
+  nothing else was read in between. Otherwise they are a new one.
+
+**Reading time** runs until the next line settles, as on the computer. It stands
+still while yomu is paused, a box is being marked, the screen is off or another
+app is in front.
+
+**A lookup** is a word whose card was opened by a tap or by letting go of the
+magnifier. A word reached with ‹ or › counts once its card has been open for a
+second: the ones passed on the way were not looked up.
+
+**What isn't sent waits**, in the order it was read. After a failure `Outbox` tries
+again in a minute, then in twice as long each time up to half an hour, and at once
+when a game comes to the front or yomu is connected. It never wakes the phone. A
+game without a story keeps its lines on the phone, and choosing one sends them.
+
+**One app can open many games** (GameHub Lite does), and yomu can't see which one
+is running. The player says so again when they start another; the menu names the
+story that is set.
 
 **The token** is sealed with a key in Android's keystore (`Secret`), and the app
 never shows it again.

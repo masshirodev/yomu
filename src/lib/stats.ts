@@ -36,6 +36,8 @@ export type AdvanceSample = {
 	at: number;
 	/** Characters in the line, used to normalise dwell by how much there was to read. */
 	length: number;
+	/** How long it was read, when the sender knows; it stands instead of the gap. */
+	readMs?: number | null;
 };
 
 export type LookupSample = { lemma: string; at: number };
@@ -65,16 +67,17 @@ function median(values: number[]): number | null {
  * Gaps between consecutive advances, capped.
  *
  * The last line has no successor and so contributes no dwell -- its duration is
- * genuinely unknown until something else happens.
+ * genuinely unknown until something else happens. A line whose sender measured
+ * its reading needs no successor.
  */
 export function dwellSamples(advances: AdvanceSample[]): { ms: number; length: number }[] {
 	const ordered = [...advances].sort((a, b) => a.at - b.at);
 	const out: { ms: number; length: number }[] = [];
 
-	for (let i = 0; i < ordered.length - 1; i++) {
-		const gap = ordered[i + 1].at - ordered[i].at;
-		if (gap <= 0) continue;
-		out.push({ ms: Math.min(gap, IDLE_CAP_MS), length: ordered[i].length });
+	for (const [i, line] of ordered.entries()) {
+		const ms = line.readMs ?? (ordered[i + 1]?.at ?? line.at) - line.at;
+		if (ms <= 0) continue;
+		out.push({ ms: Math.min(ms, IDLE_CAP_MS), length: line.length });
 	}
 
 	return out;

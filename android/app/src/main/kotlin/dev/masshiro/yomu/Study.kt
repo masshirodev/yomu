@@ -6,6 +6,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.os.Handler
+import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -29,6 +31,8 @@ class Study(
 	private val text: () -> Box?,
 	private val tab: () -> Box,
 	keepPicture: (((Bitmap, Box) -> Unit)?) -> Unit,
+	/** The player wanted to know this word. */
+	private val looked: (Word) -> Unit,
 ) : CardHears, Hold.Hears {
 	/** The empty space around the game in its last picture. */
 	var room: Room? = null
@@ -44,6 +48,7 @@ class Study(
 	private var answer: Answer? = null
 	private var card: Card? = null
 	private var meanings: AllMeanings? = null
+	private val main = Handler(Looper.getMainLooper())
 	/** Kept while the line stays, so the card doesn't move from word to word. */
 	private var place: Pair<CardForm, Box>? = null
 
@@ -91,7 +96,13 @@ class Study(
 	}
 
 	override fun show(word: Int) {
+		openCard(word)
+		open?.let { map?.words?.get(it) }?.let(looked)
+	}
+
+	private fun openCard(word: Int) {
 		val map = map ?: return
+		main.removeCallbacksAndMessages(null)
 		closeMeanings()
 		open = word
 		mark()
@@ -164,7 +175,9 @@ class Study(
 	// ---- what is pressed on the card ----
 
 	override fun step(by: Int) {
-		show(map?.beside(open ?: return, by) ?: return)
+		openCard(map?.beside(open ?: return, by) ?: return)
+		// On the way to another word, this one wasn't looked up.
+		main.postDelayed({ open?.let { map?.words?.get(it) }?.let(looked) }, STAYED)
 	}
 
 	override fun askAgain() {
@@ -201,6 +214,7 @@ class Study(
 	}
 
 	override fun closeCard() {
+		main.removeCallbacksAndMessages(null)
 		closeMeanings()
 		card?.let(layer::remove)
 		card = null
@@ -211,6 +225,10 @@ class Study(
 		mark()
 		// A screen reader goes on from the word it left.
 		rows.forEach { it.focus(was) }
+	}
+
+	private companion object {
+		const val STAYED = 1000L
 	}
 }
 

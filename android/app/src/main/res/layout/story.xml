@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fitsSystemWindows="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:padding="16dp">
+
+		<TextView
+			android:id="@+id/story_which"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:accessibilityHeading="true"
+			android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large" />
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:paddingTop="8dp"
+			android:text="@string/story_how"
+			android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+
+		<TextView
+			android:id="@+id/story_says"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:accessibilityLiveRegion="polite"
+			android:paddingTop="16dp"
+			android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+
+		<LinearLayout
+			android:id="@+id/story_list"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical" />
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:labelFor="@+id/story_title"
+			android:paddingTop="16dp"
+			android:text="@string/story_new"
+			android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+
+		<EditText
+			android:id="@+id/story_title"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:importantForAutofill="no"
+			android:inputType="text"
+			android:minHeight="48dp" />
+
+		<Button
+			android:id="@+id/story_start"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:minHeight="48dp"
+			android:text="@string/story_start" />
+	</LinearLayout>
+</ScrollView>

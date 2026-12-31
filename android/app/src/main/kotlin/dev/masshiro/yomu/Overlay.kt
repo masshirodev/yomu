@@ -11,6 +11,7 @@ import android.widget.TextView
 import dev.masshiro.yomu.core.Box
 import dev.masshiro.yomu.core.Side
 import dev.masshiro.yomu.core.TabPlace
+import dev.masshiro.yomu.core.Word
 
 /** Everything drawn over one game, from when it comes to the front until it leaves. */
 class Overlay(context: Context, private val settings: Settings, private val game: Game, dictionary: Dictionary, private val asks: Asks) : Tab.Hears {
@@ -30,6 +31,10 @@ class Overlay(context: Context, private val settings: Settings, private val game
 		fun keepPicture(then: ((Bitmap, Box) -> Unit)?)
 		/** Marking or being asked is over: look at the game again. */
 		fun marked()
+		/** They opened this word's card. */
+		fun looked(word: Word)
+		/** Opens the choice of which story this game is. */
+		fun chooseStory()
 		/** They touched the game itself, not anything of ours. */
 		fun touchedGame()
 	}
@@ -44,7 +49,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	private var moving: TabMoving? = null
 	private var sliding: ValueAnimator? = null
 	private var asked: List<View> = emptyList()
-	val study = Study(this.context, layer, game.screen, dictionary, { text }, { place.box(game.screen, size) }, asks::keepPicture)
+	val study = Study(this.context, layer, game.screen, dictionary, { text }, { place.box(game.screen, size) }, asks::keepPicture, asks::looked)
 
 	/** Nothing is read while the player marks or is asked. */
 	var marking = false
@@ -156,6 +161,10 @@ class Overlay(context: Context, private val settings: Settings, private val game
 			choose { mark(marked ?: guess) }
 		}
 		if (marked == null) view.findViewById<View>(R.id.pause).visibility = View.GONE
+		view.findViewById<TextView>(R.id.story).apply {
+			text = settings.story(game.name)?.let { context.getString(R.string.menu_story, it.title) } ?: context.getString(R.string.menu_no_story)
+			choose(asks::chooseStory)
+		}
 		view.findViewById<TextView>(R.id.leave).choose(asks::leave)
 		view.findViewById<TextView>(R.id.close).choose(asks::shut)
 		menu = view

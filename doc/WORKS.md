@@ -77,6 +77,11 @@ playing the game, and text should never need a setup step in the reader before
 it can arrive. An unknown slug means a new novel was started, which is exactly
 when the least friction is wanted.
 
+The phone has no default either: a line from it names its work, which the player
+chose for that game. The app offers yomu's works, or starts a new one from its
+title. A slug holds only a to z, digits and dashes, so the app spells a Japanese
+title out: 古い塔の鐘 becomes `furui-tou-no-kane`.
+
 ## `WorkId` is branded, and that is not ceremony
 
 ```ts

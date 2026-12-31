@@ -8,8 +8,12 @@ import android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.TextView
 import java.text.Collator
+import kotlin.concurrent.thread
 
 /** The app's own screen: the owner's yomu, and which games to read. Reading happens over the game, not here. */
 class MainActivity : Activity() {
@@ -42,6 +46,33 @@ class MainActivity : Activity() {
 		list.setOnItemClickListener { _, _, at, _ ->
 			val app = apps[at - list.headerViewsCount]
 			if (list.isItemChecked(at)) settings.games += app.name else settings.games -= app.name
+			stories(settings)
+		}
+		stories(settings)
+		waiting()
+	}
+
+	/** A button for each chosen game: which story it is, or that it has none yet. */
+	private fun stories(settings: Settings) {
+		val games = settings.games.map { App(it, StoryActivity.labelOf(this, it)) }.sortedBy { it.label }
+		findViewById<View>(R.id.stories_part).visibility = if (games.isEmpty()) View.GONE else View.VISIBLE
+		val rows = findViewById<LinearLayout>(R.id.stories)
+		rows.removeAllViews()
+		for (game in games) rows.addView(Button(this).apply {
+			isAllCaps = false
+			minHeight = dp(48)
+			text = settings.story(game.name)?.let { getString(R.string.stories_one, game.label, it.title) } ?: getString(R.string.stories_choose, game.label)
+			setOnClickListener { startActivity(StoryActivity.of(this@MainActivity, game.name)) }
+		})
+	}
+
+	private fun waiting() = thread {
+		val lines = Outbox.of(this).waiting()
+		runOnUiThread {
+			findViewById<TextView>(R.id.yomu_waiting).apply {
+				visibility = if (lines == 0) View.GONE else View.VISIBLE
+				text = resources.getQuantityString(R.plurals.yomu_waiting, lines, lines)
+			}
 		}
 	}
 

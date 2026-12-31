@@ -49,7 +49,10 @@ CREATE TABLE IF NOT EXISTS lines (
   speaker     TEXT,
   text        TEXT    NOT NULL,
   -- Client clock, not the server's. The reader is what the human is looking at.
-  received_at INTEGER NOT NULL
+  received_at INTEGER NOT NULL,
+  -- How long it was read, from a sender that can tell reading from a pause.
+  -- Null from the others: the gap until the next line stands for it.
+  read_ms     INTEGER
 );
 CREATE INDEX IF NOT EXISTS lines_session_seq ON lines(session_id, seq);
 
@@ -261,6 +264,9 @@ const hasColumn = (table: string, column: string) =>
  * a half-applied migration finishes itself.
  */
 // Works created before dialects existed carry clean text, which is 'none'.
+if (!hasColumn('lines', 'read_ms')) {
+	db.exec('ALTER TABLE lines ADD COLUMN read_ms INTEGER');
+}
 if (!hasColumn('works', 'dialect')) {
 	db.exec("ALTER TABLE works ADD COLUMN dialect TEXT NOT NULL DEFAULT 'none'");
 }
@@ -444,15 +450,17 @@ export function setSessionMode(sessionId: number, mode: 'reading' | 'skimming' |
  * Dwell comes from `lines.received_at`, which is the clipboard timestamp taken
  * on the machine running the game -- the moment the line actually appeared.
  * That is a better clock than anything the browser could report, and it keeps
- * working when the reader is not open. Deliberately the only source of truth
- * for timing.
+ * working when the reader is not open. A phone line also carries `read_ms`,
+ * because only the phone knows that yomu was paused or the game was left.
  */
 export function sessionSamples(sessionId: number): {
 	advances: AdvanceSample[];
 	lookups: LookupSample[];
 } {
 	const advances = db
-		.prepare('SELECT received_at AS at, LENGTH(text) AS length FROM lines WHERE session_id = ?')
+		.prepare(
+			'SELECT received_at AS at, LENGTH(text) AS length, read_ms AS readMs FROM lines WHERE session_id = ?'
+		)
 		.all(sessionId) as AdvanceSample[];
 
 	const lookups = (
@@ -972,6 +980,18 @@ export function deliverOnce<T>(key: string, work: () => T, at = Date.now()): T {
 		);
 		return answer;
 	})();
+}
+
+/**
+ * What became of a line after it was first sent: more of its text appeared, or
+ * how long it was read is known now. An unknown reading time leaves the old one.
+ */
+export function settleLine(id: number, text: string, readMs: number | null): void {
+	db.prepare('UPDATE lines SET text = ?, read_ms = COALESCE(?, read_ms) WHERE id = ?').run(
+		text,
+		readMs,
+		id
+	);
 }
 
 /** Which work a session belongs to, for the routes that start from a line. */

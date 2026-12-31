@@ -41,6 +41,13 @@
 		android:text="@string/yomu_how"
 		android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
 
+	<TextView
+		android:id="@+id/yomu_waiting"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+		android:visibility="gone" />
+
 	<Button
 		android:id="@+id/yomu_change"
 		android:layout_width="wrap_content"
@@ -90,6 +97,34 @@
 			android:layout_height="wrap_content"
 			android:minHeight="48dp"
 			android:text="@string/yomu_connect" />
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/stories_part"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingTop="24dp"
+		android:visibility="gone">
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:accessibilityHeading="true"
+			android:text="@string/stories_title"
+			android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large" />
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/stories_how"
+			android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+
+		<LinearLayout
+			android:id="@+id/stories"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical" />
 	</LinearLayout>
 
 	<TextView

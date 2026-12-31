@@ -10,6 +10,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.masshiro.yomu.core.Box
+import dev.masshiro.yomu.core.Story
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -461,8 +462,7 @@ class ReaderServiceTest {
 		run("am start -W -n ${app.packageName}/dev.masshiro.yomu.MainActivity")
 		waitFor("the form") { appFind("Connect") != null }
 		fun type(where: String, what: String) {
-			tap(shell.rootInActiveWindow.findAccessibilityNodeInfosByViewId("${app.packageName}:id/$where").first().let { node -> Rect().also(node::getBoundsInScreen) })
-			SystemClock.sleep(500)
+			appTap(where)
 			run("input text $what")
 		}
 		type("yomu_address", "127.0.0.1:${yomu.port}")
@@ -511,11 +511,127 @@ class ReaderServiceTest {
 		.firstOrNull { it.className == "android.widget.Button" && it.contentDescription?.toString() == spoken }
 		?.let { node -> Rect().also(node::getBoundsInScreen) }
 
-	/** The owner's yomu, as far as a word's meaning goes. */
+	@Test
+	fun whatIsReadAndLookedUpReachesYomu() = Yomu().use { yomu ->
+		connected(yomu)
+		settings.choose(game, Story("tower", "The tower"))
+		val before = System.currentTimeMillis()
+		start("昨日の約束を忘れていた。")
+		tapWord("約束、やくそく")
+		waitFor("the card") { find("Word after") != null }
+		assertEquals("in a file before it is sent", listOf("昨日の約束を忘れていた。"), waitingLines())
+		assertEquals("a line still being read stays here", emptyList<JSONObject>(), yomu.lines())
+		// Passing over a word isn't looking it up; staying on it is.
+		tap("Word after")
+		tap("Word after")
+		SystemClock.sleep(1_500)
+
+		scene("誰もいないはずなのに。")
+		waitFor("the lookups") { yomu.lookups().size == 2 }
+		val first = yomu.lines().single()
+		assertEquals("昨日の約束を忘れていた。", first.getString("text"))
+		assertEquals("tower", first.getString("work"))
+		assertTrue("$first", first.getLong("ts") in before..System.currentTimeMillis() && first.getLong("readMs") in 1_500..60_000)
+		assertEquals(listOf("約束", "忘れる"), yomu.lookups().map { it.getJSONObject("payload").getString("lemma") })
+		assertTrue("each is filed under its line", yomu.lookups().all { it.getInt("lineId") == Yomu.LINE })
+
+		waitFor("the second line") { lines().lastOrNull() == "Appeared 誰もいないはずなのに。" }
+		run("input keyevent KEYCODE_HOME")
+		waitFor("the line that was on the screen") { yomu.lines().size == 2 }
+		scene("誰もいないはずなのに。")
+		waitFor("it again") { lines().count { it == "Appeared 誰もいないはずなのに。" } == 2 }
+		run("input keyevent KEYCODE_HOME")
+		waitFor("its longer time") { yomu.lines().size == 3 }
+		val (left, back) = yomu.lines().drop(1)
+		assertEquals("it is the same line", left.getString("id"), back.getString("id"))
+		assertTrue(back.getLong("readMs") > left.getLong("readMs"))
+		waitFor("nothing to be left") { waitingLines().isEmpty() }
+	}
+
+	@Test
+	fun linesWaitForYomuAndForTheirStory() {
+		val gone = Yomu()
+		connected(gone)
+		gone.close()
+		start("昨日の約束を忘れていた。")
+		waitFor("the line") { lines().size == 1 }
+		tap(TAB)
+		tap("Choose the story, to send its lines to your yomu")
+		waitFor("the choice") { appFind("Start this story") != null }
+		waitFor("it to say why there are none") { appFind("Your yomu isn’t answering, so its stories can’t be shown. You can still start a new one.") != null }
+		appTap("story_title")
+		run("input text Clock%sTower")
+		run("input keyevent KEYCODE_ESCAPE")
+		waitFor("yomu to leave the game") { find(TAB) == null }
+		shot("story-new")
+		tap(appFind("Start this story")!!)
+		waitFor("the game again") { find(TAB) != null }
+		assertEquals("clock-tower", settings.story(game)!!.slug)
+		assertEquals(listOf("昨日の約束を忘れていた。"), waitingLines())
+		run("am start -W -n ${app.packageName}/dev.masshiro.yomu.MainActivity")
+		waitFor("it to say so") { appFind("1 line is on the phone and not in your yomu yet.") != null }
+		shot("waiting")
+
+		Yomu(gone.port).use { yomu ->
+			scene("昨日の約束を忘れていた。")
+			waitFor("the line to be sent") { yomu.lines().isNotEmpty() }
+			assertEquals("clock-tower", yomu.lines().first().getString("work"))
+			assertEquals("Clock Tower", yomu.lines().first().getString("title"))
+		}
+	}
+
+	@Test
+	fun aStoryIsPickedAndItsNamesStayWhole() = Yomu().use { yomu ->
+		connected(yomu)
+		start("桐嶺ユイは笑った。")
+		tap(TAB)
+		tap("Choose the story, to send its lines to your yomu")
+		waitFor("yomu's stories") { appFind("The tower") != null }
+		waitFor("yomu to leave the game") { find(TAB) == null }
+		shot("story-pick")
+		tap(appFind("The tower")!!)
+		waitFor("the name") { find("桐嶺ユイ、きりみねゆい") != null }
+		assertEquals(Story("tower", "The tower"), settings.story(game))
+		tap(TAB)
+		waitFor("the menu to say it") { find("Story: The tower") != null }
+		shot("menu-story")
+	}
+
+	@Test
+	fun theMenuFitsWithLargeTextOnAFoldedPhone() {
+		try {
+			run("settings put system font_scale 2.0")
+			settings.choose(game, Story("tower", "The tower and the girl who never once rang its bell"))
+			shape(2376, 968, 700)
+			start("昔の学校の", "--ei top 700")
+			tap(TAB)
+			waitFor("the menu") { find("Pause yomu") != null }
+			shot("menu-large")
+			assertTrue("${find("Pause yomu")}", find("Pause yomu")!!.top >= 0)
+		} finally {
+			run("settings put system font_scale 1.0")
+			run("wm size reset")
+		}
+	}
+
+	private fun waitingLines(): List<String> = Outbox.of(app).readableDatabase.rawQuery("SELECT text FROM lines ORDER BY n", null).use { rows ->
+		generateSequence { if (rows.moveToNext()) rows.getString(0) else null }.toList()
+	}
+
+	private fun appTap(id: String) {
+		tap(shell.rootInActiveWindow.findAccessibilityNodeInfosByViewId("${app.packageName}:id/$id").first().let { node -> Rect().also(node::getBoundsInScreen) })
+		SystemClock.sleep(500)
+	}
+
+	/** The owner's yomu, as far as the phone talks to it. */
 	private class Yomu(at: Int = 0) : Closeable {
 		private val socket = ServerSocket(at, 5, InetAddress.getByName("127.0.0.1"))
 		val port = socket.localPort
 		val asked: MutableList<String> = Collections.synchronizedList(ArrayList())
+		private val sent: MutableList<Pair<String, JSONObject>> = Collections.synchronizedList(ArrayList())
+
+		fun lines() = sent.toList().filter { it.first == "/api/phone/lines" }.map { it.second }
+		fun lookups() = sent.toList().filter { it.first == "/api/phone/events" }.map { it.second }
 
 		init {
 			thread {
@@ -528,11 +644,19 @@ class ReaderServiceTest {
 		}
 
 		private fun answer(from: Socket) {
-			val lines = generateSequence(from.getInputStream().bufferedReader()::readLine).takeWhile { it.isNotEmpty() }.toList()
+			val input = from.getInputStream()
+			val head = StringBuilder()
+			while (!head.endsWith("\r\n\r\n")) head.append(input.read().also { if (it < 0) return }.toChar())
+			val lines = head.lines()
 			val path = URLDecoder.decode(lines.first().split(' ')[1], "UTF-8")
 			val token = lines.first { it.startsWith("Authorization") }.substringAfter(": ")
 			if ("define" in path) asked += "${path.substringAfter('?')} $token"
+			val length = lines.find { it.startsWith("Content-Length") }?.substringAfter(": ")?.toInt() ?: 0
+			if (length > 0) sent += path to JSONObject(input.readNBytes(length).decodeToString())
 			val body = when {
+				"lines" in path -> """{"accepted":1,"lines":[{"id":$LINE,"text":""}]}"""
+				"works" in path -> """{"works":[{"slug":"tower","title":"The tower"},{"slug":"bell","title":"The bell"}]}"""
+				"names" in path -> """{"names":[{"surface":"桐嶺ユイ","reading":"きりみねゆい"}]}"""
 				"define" !in path -> "{}"
 				"約束" in path -> """{"entries":[{"kanji":["約束"],"kana":["やくそく"],"senses":[
 					{"pos":["n","vs"],"gloss":["promise","appointment"]},{"pos":["n"],"gloss":["rule"]}]}]}"""
@@ -548,6 +672,10 @@ class ReaderServiceTest {
 		}
 
 		override fun close() = socket.close()
+
+		companion object {
+			const val LINE = 41
+		}
 	}
 
 	@Test
@@ -678,6 +806,10 @@ class ReaderServiceTest {
 	private fun unmarked() {
 		app.getSharedPreferences("yomu", 0).edit().clear().commit()
 		app.deleteDatabase("meanings.db")
+		Outbox.of(app).writableDatabase.run {
+			delete("lines", null, null)
+			delete("lookups", null, null)
+		}
 		settings.games = setOf(game)
 		settings.keepsReadings = true
 	}

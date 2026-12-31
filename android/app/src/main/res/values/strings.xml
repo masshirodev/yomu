@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="app_name">yomu</string>
-	<string name="reader_about">Reads the text you mark in the games you choose, while they are open. The pictures it takes never leave the phone.</string>
+	<string name="reader_about">Reads the text you mark in the games you choose, while they are open. The text and the words you tap go to your own yomu. The pictures it takes never leave the phone.</string>
 
 	<string name="tab_study">yomu: Study is on. Opens the menu</string>
 	<string name="tab_paused">yomu is paused. Opens the menu</string>
@@ -13,6 +13,8 @@
 	<string name="menu_resume">Start reading again</string>
 	<string name="menu_mark">Mark the game’s text</string>
 	<string name="menu_mark_again">Mark the text again</string>
+	<string name="menu_story">Story: %s</string>
+	<string name="menu_no_story">Choose the story, to send its lines to your yomu</string>
 	<string name="menu_leave">Leave: no yomu in this game</string>
 	<string name="menu_close">Close: no yomu until you open its app</string>
 
@@ -63,7 +65,11 @@
 	<string name="games_service_off">yomu can’t read yet. Turn it on in Android’s accessibility settings.</string>
 	<string name="games_service_open">Open accessibility settings</string>
 	<string name="yomu_title">Your yomu</string>
-	<string name="yomu_how">Meanings come from it. The words you tap are sent there, and nothing else.</string>
+	<string name="yomu_how">Meanings come from it. The lines you read and the words you tap are sent there, and nothing else.</string>
+	<plurals name="yomu_waiting">
+		<item quantity="one">%d line is on the phone and not in your yomu yet.</item>
+		<item quantity="other">%d lines are on the phone and not in your yomu yet.</item>
+	</plurals>
 	<string name="yomu_address">Address</string>
 	<string name="yomu_token">Phone token</string>
 	<string name="yomu_connect">Connect</string>
@@ -77,6 +83,21 @@
 	<string name="yomu_no_address">That isn’t an address. It looks like http://100.64.0.1:3000.</string>
 	<string name="yomu_needs_https">A public address needs https, or your token would travel in the open.</string>
 	<string name="yomu_no_token">Paste the phone token too.</string>
+
+	<string name="stories_title">Their stories</string>
+	<string name="stories_how">Your yomu keeps each story’s lines, words and names apart. Until you choose one, a game’s lines wait on the phone.</string>
+	<string name="stories_choose">%s: choose its story</string>
+	<string name="stories_one">%1$s: %2$s</string>
+	<string name="story_which">Which story is in %s?</string>
+	<string name="story_how">Read the same one on the computer and here, and it stays one story in your yomu. If this app opens more than one game, choose again each time you start another.</string>
+	<string name="story_asking">Asking your yomu for its stories…</string>
+	<string name="story_pick">Stories in your yomu</string>
+	<string name="story_none">Your yomu has no stories yet.</string>
+	<string name="story_no_answer">Your yomu isn’t answering, so its stories can’t be shown. You can still start a new one.</string>
+	<string name="story_not_connected">Connect your yomu to see its stories. You can still start a new one.</string>
+	<string name="story_new">Or a new story, by its title</string>
+	<string name="story_start">Start this story</string>
+	<string name="story_no_title">Type the story’s title first</string>
 
 	<string name="games_title">Choose the games to read</string>
 	<string name="games_how">Then open one, press yomu’s mark at the edge of the screen, and mark the game’s text. yomu looks at no other app. If you closed yomu from a game, opening this screen started it again.</string>

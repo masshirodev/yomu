@@ -50,7 +50,10 @@ class Connecting(private val screen: Activity, head: View) {
 			}
 			// It is drawn as dots, so a wrong one can't be corrected, only given again.
 			if (status == Status.HERE || status == Status.WRONG_TOKEN) token.text.clear()
-			if (status == Status.HERE) edit(false)
+			if (status == Status.HERE) {
+				edit(false)
+				Outbox.of(screen).send(now = true)
+			}
 		}) { YomuClient(at, given) }
 	}
 

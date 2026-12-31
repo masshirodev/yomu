@@ -114,6 +114,18 @@ class LineKeeper {
 			return old.length >= 4 && new[old.length - 1] == old.last() && near(old, new.take(old.length))
 		}
 
+		/**
+		 * Surely one line read twice. In a line under eight letters [near] lets one
+		 * letter differ, and はい and はいは are two lines as easily as one.
+		 */
+		internal fun same(a: String, b: String): Boolean =
+			letters(a) == letters(b) || minOf(letters(a).length, letters(b).length) >= LONG && near(a, b)
+
+		/** [grewInto], and the old line is long enough that a new one wouldn't happen to start with it. */
+		internal fun surelyGrewInto(before: String, after: String) = letters(before).length >= LONG && grewInto(before, after)
+
+		private const val LONG = 8
+
 		/** Punctuation is what the reader wavers on most, and it never makes another line. */
 		private fun letters(text: String) = text.filter(Char::isLetterOrDigit)
 

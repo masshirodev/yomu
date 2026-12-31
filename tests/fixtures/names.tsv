@@ -1,0 +1,37 @@
+桐嶺ユイは笑った。
+桐嶺ユイ	桐嶺ユイ	きりみねゆい	名詞	true	kirimineyui
+は	は	は	助詞	true	ha
+笑っ	笑う	わらっ	動詞	true	wara
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+桐嶺さん、朔乃を見た？
+桐嶺	桐嶺	きりみね	名詞	true	kirimine
+さん	さん	さん	名詞	true	san
+、	、	、	記号	false	、
+朔乃	朔乃		名詞	true	朔乃
+を	を	を	助詞	true	o
+見	見る	み	動詞	true	mi
+た	た	た	助動詞	true	ta
+？	？	？	記号	false	？
+
+「朔乃」
+「	「	「	記号	false	「
+朔乃	朔乃		名詞	true	朔乃
+」	」	」	記号	false	」
+
+学校で学を待つ。
+学校	学校	がっこう	名詞	true	gakkou
+で	で	で	助詞	true	de
+学	学	まなぶ	名詞	true	manabu
+を	を	を	助詞	true	o
+待つ	待つ	まつ	動詞	true	matsu
+。	。	。	記号	false	。
+
+雨が降っている。
+雨	雨	あめ	名詞	true	ame
+が	が	が	助詞	true	ga
+降っ	降る	ふっ	動詞	true	fu
+て	て	て	助詞	true	te
+いる	いる	いる	動詞	true	iru
+。	。	。	記号	false	。

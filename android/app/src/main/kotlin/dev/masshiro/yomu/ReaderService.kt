@@ -16,6 +16,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import dev.masshiro.yomu.core.Box
+import dev.masshiro.yomu.core.Journal
 import dev.masshiro.yomu.core.LineEvent
 import dev.masshiro.yomu.core.LineKeeper
 import dev.masshiro.yomu.core.Look
@@ -23,6 +24,9 @@ import dev.masshiro.yomu.core.Reading
 import dev.masshiro.yomu.core.Sight
 import dev.masshiro.yomu.core.Splitter
 import dev.masshiro.yomu.core.Trouble
+import dev.masshiro.yomu.core.Word
+import dev.masshiro.yomu.core.withNames
+import java.util.UUID
 import dev.masshiro.yomu.core.moved
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
@@ -43,6 +47,10 @@ class ReaderService : AccessibilityService() {
 	private val thinking = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, LinkedBlockingQueue(), ThreadPoolExecutor.DiscardPolicy())
 	private val splitter by lazy { Splitter() }
 
+	private val outbox by lazy { Outbox.of(this) }
+	/** By game: a line goes on when its game comes back to the front, in another shape too. */
+	private val journals = HashMap<String, Journal>()
+
 	private var watch: Watch? = null
 	private val nextStep = Runnable { step() }
 
@@ -53,6 +61,7 @@ class ReaderService : AccessibilityService() {
 	private inner class Watch(val game: Overlay.Game) : Overlay.Asks {
 		val lines = LineKeeper()
 		val sight = Sight()
+		val journal = journals.getOrPut(game.name) { Journal(outbox.of(game.name), { UUID.randomUUID().toString() }, System::currentTimeMillis) }
 		val overlay = Overlay(this@ReaderService, settings, game, dictionary, this)
 		/** The line on screen, while its words may be shown. */
 		var line: Reading? = null
@@ -83,6 +92,7 @@ class ReaderService : AccessibilityService() {
 
 		private fun forgetLine() {
 			lines.forget()
+			journal.lost()
 			line = null
 		}
 
@@ -129,6 +139,12 @@ class ReaderService : AccessibilityService() {
 			}
 		}
 
+		override fun looked(word: Word) = journal.looked(word)
+
+		override fun chooseStory() {
+			startActivity(StoryActivity.of(this@ReaderService, game.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+		}
+
 		override fun touchedGame() {
 			touches++
 			forgetLine()
@@ -169,6 +185,8 @@ class ReaderService : AccessibilityService() {
 	private fun stop() {
 		main.removeCallbacksAndMessages(null)
 		watch?.overlay?.close()
+		watch?.journal?.away(SystemClock.elapsedRealtime())
+		watch?.journal?.lost()
 		if (watch != null) Log.i(TAG, "stopped")
 		watch = null
 	}
@@ -189,13 +207,20 @@ class ReaderService : AccessibilityService() {
 			watch = Watch(game).also { it.overlay.paused = name in paused }
 			Log.i(TAG, "reading")
 			thinking.execute { splitter }
+			settings.story(name)?.let(outbox::askNames)
+			outbox.send(now = true)
 		}
 		val current = watch ?: return
 		val marked = settings.box(game)
 		if (marked == null) current.overlay.needsYou = true
 		current.busy = false
-		if (current.overlay.marking || name in paused) return
-		val box = marked ?: current.guess ?: return current.guess()
+		val box = (marked ?: current.guess).takeUnless { current.overlay.marking || name in paused }
+		if (box == null) {
+			current.journal.away(SystemClock.elapsedRealtime())
+			if (!current.overlay.marking && name !in paused) current.guess()
+			return
+		}
+		current.journal.back(SystemClock.elapsedRealtime())
 		current.busy = true
 		val started = SystemClock.elapsedRealtime()
 		val keeps = settings.keepsReadings
@@ -237,7 +262,9 @@ class ReaderService : AccessibilityService() {
 			// No picture says nothing about the line that was there.
 			else -> return
 		}
+		watch.journal.saw(reading.text)
 		val event = watch.lines.next(reading) ?: return
+		watch.journal.told(event, SystemClock.elapsedRealtime())
 		if (keeps) kept.event(event)
 		onLine(watch, event)
 	}
@@ -256,7 +283,7 @@ class ReaderService : AccessibilityService() {
 		// Words of the line before must not be touched while the new ones are worked out.
 		if (event is LineEvent.Appeared) watch.overlay.study.clear()
 		thinking.execute {
-			val words = splitter.split(line.text)
+			val words = splitter.split(line.text).withNames(settings.story(watch.game.name)?.let(settings::names).orEmpty())
 			main.post { if (this.watch === watch && watch.line === line) watch.overlay.study.line(line, words) }
 		}
 	}

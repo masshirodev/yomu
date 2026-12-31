@@ -140,6 +140,33 @@ describe('POST /api/phone/lines', () => {
 		expect((await line('b', '「……」はい。', 1500, 'vn-b')).data.accepted).toBe(1);
 	});
 
+	it('gives a line sent again its later text and reading time, and stores no second one', async () => {
+		const send = (text: string, readMs?: number) =>
+			call('POST /api/phone/lines', { body: { id: 'a', text, ts: 1000, work: 'vn', readMs } });
+		const id = (await send('雨が降って、')).data.lines[0].id;
+		const again = await send('雨が降って、\n傘がない。', 4200.4);
+		expect(again.data).toEqual({ accepted: 1, lines: [{ id, text: '雨が降って、傘がない。' }] });
+		// A phone that was shut down in the middle doesn't know the time any more.
+		await send('雨が降って、傘がない。');
+
+		const { db, sessionSamples } = await import('./db');
+		const { session_id } = db.prepare('SELECT session_id FROM lines').get() as {
+			session_id: number;
+		};
+		expect(db.prepare('SELECT text, read_ms FROM lines').all()).toEqual([
+			{ text: '雨が降って、傘がない。', read_ms: 4200 }
+		]);
+		expect(sessionSamples(session_id).advances).toEqual([{ at: 1000, length: 11, readMs: 4200 }]);
+	});
+
+	it('leaves a line it already had as it was', async () => {
+		await line('a', '雨が降っている。', 1000);
+		const body = { id: 'b', text: '雨が降っている。', ts: 60 * 60_000, work: 'vn', readMs: 9 };
+		expect((await call('POST /api/phone/lines', { body })).data.accepted).toBe(0);
+		const { db } = await import('./db');
+		expect(db.prepare('SELECT read_ms FROM lines').all()).toEqual([{ read_ms: null }]);
+	});
+
 	it.each([
 		'not json',
 		{ text: 'はい。', work: 'vn' },

@@ -1,26 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
 	android:layout_width="wrap_content"
 	android:layout_height="wrap_content"
 	android:accessibilityPaneTitle="@string/menu_title"
-	android:orientation="vertical"
 	android:padding="2.5dp">
 
-	<TextView
-		android:id="@+id/pause"
-		style="@style/MenuRow" />
+	<LinearLayout
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:orientation="vertical">
 
-	<TextView
-		android:id="@+id/mark"
-		style="@style/MenuRow" />
+		<TextView
+			android:id="@+id/pause"
+			style="@style/MenuRow" />
 
-	<TextView
-		android:id="@+id/leave"
-		style="@style/MenuRow"
-		android:text="@string/menu_leave" />
+		<TextView
+			android:id="@+id/mark"
+			style="@style/MenuRow" />
 
-	<TextView
-		android:id="@+id/close"
-		style="@style/MenuRow"
-		android:text="@string/menu_close" />
-</LinearLayout>
+		<TextView
+			android:id="@+id/story"
+			style="@style/MenuRow"
+			android:ellipsize="end"
+			android:maxLines="3" />
+
+		<TextView
+			android:id="@+id/leave"
+			style="@style/MenuRow"
+			android:text="@string/menu_leave" />
+
+		<TextView
+			android:id="@+id/close"
+			style="@style/MenuRow"
+			android:text="@string/menu_close" />
+	</LinearLayout>
+</ScrollView>

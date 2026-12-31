@@ -3,10 +3,13 @@ package dev.masshiro.yomu
 import android.content.Context
 import android.content.SharedPreferences
 import dev.masshiro.yomu.core.Box
+import dev.masshiro.yomu.core.Name
 import dev.masshiro.yomu.core.Side
+import dev.masshiro.yomu.core.Story
 import dev.masshiro.yomu.core.TabPlace
 import dev.masshiro.yomu.core.YomuAddress
 import dev.masshiro.yomu.core.YomuClient
+import dev.masshiro.yomu.core.namesOf
 
 /** What the owner chose, kept on the phone. A game is its package name. */
 class Settings(context: Context) {
@@ -44,6 +47,22 @@ class Settings(context: Context) {
 	fun yomu(): YomuClient? {
 		val at = address?.let(YomuAddress::parse) as? YomuAddress.Parsed.Ok ?: return null
 		return token?.let { YomuClient(at.address, it) }
+	}
+
+	/** Which story this game is; null until the player says. */
+	fun story(game: String): Story? =
+		store.getString("story $game", null)?.split('\t', limit = 2)?.let { (slug, title) -> Story(slug, title) }
+
+	/** By way of [Outbox.choose], which also moves the lines that waited for it. */
+	fun choose(game: String, story: Story) {
+		store.edit().putString("story $game", "${story.slug}\t${story.title}").apply()
+	}
+
+	/** The story's characters, as yomu last said. */
+	fun names(story: Story): List<Name> = store.getString("names ${story.slug}", null)?.let(::namesOf).orEmpty()
+
+	fun keepNames(story: Story, said: String) {
+		store.edit().putString("names ${story.slug}", said).apply()
 	}
 
 	/** Keeps each new reading and its picture on the phone, to look into a misread. Off unless asked for. */

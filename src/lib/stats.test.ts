@@ -21,6 +21,17 @@ describe('dwellSamples', () => {
 		expect(dwellSamples(cadence(5000, 3))).toHaveLength(2);
 	});
 
+	it('takes the reading time a line came with over the gap, for the last one too', () => {
+		// The game was left for a minute after the first line.
+		const samples = dwellSamples([
+			{ at: 0, length: 30, readMs: 4000 },
+			{ at: 64_000, length: 30, readMs: null },
+			{ at: 70_000, length: 30, readMs: 500_000 },
+			{ at: 80_000, length: 30, readMs: 0 }
+		]);
+		expect(samples.map((s) => s.ms)).toEqual([4000, 6000, IDLE_CAP_MS]);
+	});
+
 	it('tolerates out-of-order arrivals', () => {
 		const samples = dwellSamples([
 			{ at: 2000, length: 10 },
