@@ -3,7 +3,6 @@ package dev.masshiro.yomu
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Handler
@@ -15,73 +14,128 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import dev.masshiro.yomu.core.Answer
 import dev.masshiro.yomu.core.Box
+import dev.masshiro.yomu.core.KeptLine
+import dev.masshiro.yomu.core.LineKeeper
+import dev.masshiro.yomu.core.OwnPlace
 import dev.masshiro.yomu.core.Reading
 import dev.masshiro.yomu.core.Room
 import dev.masshiro.yomu.core.Word
 import dev.masshiro.yomu.core.WordMap
 import dev.masshiro.yomu.core.stripBy
 
+/** Where the player put the panels, and the form and width the card had there. */
+data class Own(val form: CardForm, val width: Int, val place: OwnPlace)
+
 /** The line on screen as words that can be touched, and the card of the one that was. */
 class Study(
 	private val context: Context,
 	private val layer: Layer,
-	private val screen: Box,
+	private val game: Overlay.Game,
+	private val settings: Settings,
 	private val dictionary: Dictionary,
-	/** The box that was marked, and where the tab stands. */
-	private val text: () -> Box?,
+	/** Where the tab stands. */
 	private val tab: () -> Box,
-	keepPicture: (((Bitmap, Box) -> Unit)?) -> Unit,
-	/** The player wanted to know this word. */
-	private val looked: (Word) -> Unit,
-) : CardHears, Hold.Hears {
+	private val asks: Overlay.Asks,
+	/** A card opened, closed, or was put away. */
+	private val changed: () -> Unit,
+) : CardHears, Hold.Hears, Mover.Moved {
+	/** A word whose card is open or put away. Its line can be over by then: [map] is no longer the one on screen. */
+	private class Shown(var map: WordMap, val word: Int, var line: KeptLine?) {
+		/** What came of asking for its meaning. */
+		var answer: Answer? = null
+		/** When it was put away: all its meanings were open. */
+		var all = false
+
+		val asked get() = map.words[word]
+	}
+
 	/** The empty space around the game in its last picture. */
 	var room: Room? = null
 
 	override var map: WordMap? = null
 		private set
-	private val hold = Hold(context, layer, screen, keepPicture, this)
-	private var rows: List<WordRow> = emptyList()
-	/** The word whose card is open, and what came of asking for its meaning. */
-	private var open: Int? = null
+	private val screen = game.screen
+	private val inside = context.dp(8).let { Box(screen.left + it, screen.top + it, screen.right - it, screen.bottom - it) }
+	private val hold = Hold(context, layer, screen, asks::keepPicture, this)
+	private val mover = Mover(context, layer, screen, inside, this)
+	override var rows: List<Box> = emptyList()
+		private set
+	private var views: List<WordRow> = emptyList()
+	private var open: Shown? = null
+	private var hidden: Shown? = null
 	/** The word the magnifier is on, while it is open. */
 	private var held: Int? = null
-	private var answer: Answer? = null
 	private var card: Card? = null
 	private var meanings: AllMeanings? = null
+	private var meaningsAt = screen
 	private val main = Handler(Looper.getMainLooper())
 	/** Kept while the line stays, so the card doesn't move from word to word. */
 	private var place: Pair<CardForm, Box>? = null
+	/** Known from placing it, or once asked: working it out takes long enough to feel at the start of a drag. */
+	private var automaticCard: Box? = null
+
+	val opened get() = open != null
+	/** The word that was put away. */
+	val away get() = hidden?.asked?.surface
+	val moves get() = mover.busy
 
 	/** A line, or the one that was there with more or slightly other text. */
 	fun line(line: Reading, words: List<Word>) {
-		val before = open?.let { map?.words?.getOrNull(it) }
+		val was = map
 		val next = WordMap.of(line, words, context.dp(10))
 		map = next
+		rows = next.rows.map { it.at }
 		next.rows.forEachIndexed { at, row ->
-			val view = rows.getOrNull(at) ?: WordRow(context, ::press, hold::touch).also { rows = rows + it }
+			val view = views.getOrNull(at) ?: WordRow(context, ::press, hold::touch).also { views = views + it }
 			view.show(row, next.words)
 			layer.show(view, row.at)
 		}
 		// A window that goes takes the finger on it along, and says nothing.
-		if (rows.size > next.rows.size) hold.end()
-		rows.drop(next.rows.size).forEach(layer::remove)
-		rows = rows.take(next.rows.size)
-		// Only what the card says of a word that is still there stays true.
-		if (before == null || words.getOrNull(open ?: 0) != before) closeCard() else mark()
+		if (views.size > next.rows.size) hold.end()
+		views.drop(next.rows.size).forEach(layer::remove)
+		views = views.take(next.rows.size)
+
+		hidden?.let { if (it.goesOn(was, next)) it.now(next) }
+		val open = open ?: return
+		when {
+			open.goesOn(was, next) -> {
+				val earlier = open.map !== was
+				open.now(next)
+				if (earlier) reopen(open, upgraded = true) else mark()
+			}
+			// Only what the card says of a word that is still there stays true.
+			open.map === was -> closeCard()
+		}
 	}
 
-	/** The line is over. */
+	/** Whether its word is still there, in what is surely still its line. */
+	private fun Shown.goesOn(was: WordMap?, next: WordMap) =
+		next.words.getOrNull(word) == asked && (map === was || LineKeeper.goesOn(map.text, next.text))
+
+	private fun Shown.now(next: WordMap) {
+		map = next
+		line = asks.line()
+	}
+
+	/** The line is over. A card brought back from an earlier one isn't about it, and stays. */
 	fun clear() {
 		hold.end()
-		closeCard()
-		rows.forEach(layer::remove)
+		if (open?.map === map) closeCard()
+		views.forEach(layer::remove)
+		views = emptyList()
 		rows = emptyList()
 		map = null
 	}
 
+	/** The player turned to the game or to something else of yomu's. What was put away stays so. */
+	fun close() {
+		closeCard()
+		clear()
+	}
+
 	// ---- a finger on the words ----
 
-	override fun press(word: Int) = if (word == open) closeCard() else show(word)
+	override fun press(word: Int) = if (open?.map === map && word == open?.word) closeCard() else show(word)
 
 	override fun lookAt(word: Int?) {
 		if (held == word) return
@@ -90,94 +144,178 @@ class Study(
 	}
 
 	override fun magnifying(now: Boolean) {
-		val seen = if (now) View.INVISIBLE else View.VISIBLE
-		card?.visibility = seen
-		meanings?.visibility = seen
+		if (now) mover.done()
+		seen(!now)
 	}
 
 	override fun show(word: Int) {
-		openCard(word)
-		open?.let { map?.words?.get(it) }?.let(looked)
+		openCard(Shown(map ?: return, word, asks.line()))
+		looked()
 	}
 
-	private fun openCard(word: Int) {
-		val map = map ?: return
+	private fun looked() = open?.let { asks.looked(it.asked, it.line) }
+
+	private fun openCard(next: Shown) {
 		main.removeCallbacksAndMessages(null)
 		closeMeanings()
-		open = word
+		mover.done()
+		hidden = null
+		// With text from top to bottom, the next word can be under the card, unless the player wants it there.
+		val covered = settings.ownPlace(game) == null && place?.let { (_, at) -> next.map.drawn(next.word).any { it.within(at) != null } } == true
+		if (covered || open?.map !== next.map) dropCard()
+		open = next
 		mark()
-		// With text from top to bottom, the next word can be under the card.
-		val covered = place?.let { (_, at) -> map.drawn(word).any { it.within(at) != null } } == true
-		if (covered) {
-			card?.let(layer::remove)
-			card = null
-			place = null
-		}
-		val (form, at) = place ?: placeFor(map, word).also { place = it }
-		val card = card ?: Card(context, form, this).also {
+		showCard(next)
+		if (next.answer == null) ask(next) else say()
+		changed()
+	}
+
+	private fun showCard(shown: Shown) {
+		val (form, at) = place ?: placeFor(shown).also { place = it }
+		val anew = card == null
+		val card = card ?: Card(context, form, this, shown.earlier, mover.grab).also {
 			card = it
 			if (ValueAnimator.areAnimatorsEnabled()) {
 				it.alpha = 0f
 				it.animate().alpha(1f).duration = 120
 			}
 		}
-		ask(word)
 		layer.show(card, at)
+		mover.follow(anew)
 	}
 
-	private fun ask(word: Int) {
-		answer = null
+	private val Shown.earlier get() = map.text.takeIf { map !== this@Study.map }
+
+	private fun ask(shown: Shown) {
+		shown.answer = null
 		say()
-		val asked = map?.words?.get(word) ?: return
-		dictionary.ask(asked) { came ->
-			if (open != word || map?.words?.get(word) != asked) return@ask
-			answer = came
-			say()
+		dictionary.ask(shown.asked) { came ->
+			shown.answer = came
+			if (open === shown) say()
 		}
 	}
 
 	private fun say() {
-		val map = map ?: return
-		val word = open ?: return
+		val (map, word, answer) = open?.run { Triple(map, word, answer) } ?: return
 		card?.say(map.words[word], map.beside(word, -1) == null, map.beside(word, 1) == null, answer)
 	}
 
 	private fun mark() {
-		val drawn = (held ?: open)?.let { map?.drawn(it) }.orEmpty()
-		rows.forEach { it.marked = drawn }
+		val drawn = (held ?: open?.takeIf { it.map === map }?.word)?.let { map?.drawn(it) }.orEmpty()
+		views.forEach { it.marked = drawn }
 	}
 
-	/** Empty space first, as wide as there is; else a strip by the text. */
-	private fun placeFor(map: WordMap, word: Int): Pair<CardForm, Box> {
-		val text = text() ?: map.rows.first().at
-		val margin = context.dp(8)
-		for ((form, wanted) in listOf(CardForm.ROOM to 520, CardForm.ROOM to 345, CardForm.SIDE to 220, CardForm.SIDE to 160)) {
-			val width = minOf(context.dp(wanted), screen.width - 2 * margin)
-			val height = Card(context, form, this).heightFor(map.words[word], width)
-			room?.place(width, width, height, text, margin, tab())?.let { return form to it }
+	// ---- where the card goes ----
+
+	/** Where the player put it, else where it goes by itself. */
+	private fun placeFor(shown: Shown): Pair<CardForm, Box> {
+		val own = settings.ownPlace(game) ?: return automaticFor(shown).also { automaticCard = it.second }
+		val width = minOf(own.width, inside.width)
+		return own.form to own.place.box(inside, width, highOf(own.form, shown, width))
+	}
+
+	private fun highOf(form: CardForm, shown: Shown, width: Int) = Card(context, form, this, shown.earlier, null).heightFor(shown.asked, width)
+
+	/** Empty space first, as wide as there is, and low if it has to be; else a strip by the text. */
+	private fun automaticFor(shown: Shown): Pair<CardForm, Box> {
+		val letters = shown.map.drawn(shown.word)
+		val text = text ?: shown.map.rows.first().at
+		// The strip is wider with larger text, so that it stays low.
+		val large = maxOf(1f, context.resources.configuration.fontScale)
+		for ((form, wanted) in listOf(CardForm.ROOM to 520f, CardForm.ROOM to 345f, CardForm.SIDE to 220f, CardForm.SIDE to 160f, CardForm.STRIP to 400 * large)) {
+			val width = minOf(context.dp(wanted).toInt(), inside.width)
+			room?.place(width, width, highOf(form, shown, width), text, context.dp(8), tab())?.let { return form to it }
 		}
-		val inside = Box(screen.left + margin, screen.top + margin, screen.right - margin, screen.bottom - margin)
-		// Wider with larger text, so that it stays low.
-		val width = minOf((context.dp(400) * maxOf(1f, context.resources.configuration.fontScale)).toInt(), inside.width)
-		val height = Card(context, CardForm.STRIP, this).heightFor(map.words[word], width)
-		val game = room?.game ?: screen
-		val letters = map.drawn(word).first()
+		val width = minOf(context.dp(400 * large).toInt(), inside.width)
+		val height = highOf(CardForm.STRIP, shown, width)
+		val picture = room?.game ?: screen
 		val strip = stripBy(
 			text, inside, width, height, context.dp(4),
 			// A speaker's name is about as high as the text, in a frame of its own.
-			name = letters.height * 8 / 5, face = (game.top + game.bottom) / 2,
+			name = letters.first().height * 8 / 5, face = (picture.top + picture.bottom) / 2,
 		)
 		// With text from top to bottom it has to cover some: never the word itself.
-		if (map.drawn(word).none { it.within(strip) != null }) return CardForm.STRIP to strip
+		if (letters.none { it.within(strip) != null }) return CardForm.STRIP to strip
 		return CardForm.STRIP to strip.copy(top = inside.bottom - height, bottom = inside.bottom)
+	}
+
+	// ---- moving it ----
+
+	override val at get() = if (meanings != null) meaningsAt else place?.second ?: screen
+
+	override val automatic: Box
+		get() {
+			val shown = open ?: return screen
+			val at = automaticCard ?: automaticFor(shown).second.also { automaticCard = it }
+			return if (meanings == null) at else meaningsBy(at, shown, own = null) ?: at
+		}
+
+	override val text get() = settings.box(game)
+
+	override fun put(at: Box) {
+		val list = meanings
+		if (list != null) {
+			meaningsAt = at
+			// It lies behind the list, and stays there.
+			card?.visibility = View.INVISIBLE
+			layer.show(list, at)
+		} else card?.let { layer.show(it, at) }
+	}
+
+	override fun keep(at: Box?) {
+		val shown = open ?: return
+		val (form, box) = place ?: return
+		settings.keepPlace(game, at?.let { Own(form, box.width, OwnPlace.of(it, inside)) })
+		reopen(shown)
+	}
+
+	/** The same card in the place and the form it has now; [upgraded] when its line turned out to be the one on screen. */
+	private fun reopen(shown: Shown, upgraded: Boolean = false) {
+		val next = placeFor(shown)
+		val all = meanings != null
+		if (card != null && next.first == place?.first && next.second.width == place?.second?.width && !all && !upgraded) {
+			place = next
+			return showCard(shown)
+		}
+		closeMeanings()
+		dropCard()
+		place = next
+		showCard(shown)
+		say()
+		mark()
+		if (all) allMeanings()
+	}
+
+	override fun seen(seen: Boolean) {
+		val now = if (seen) View.VISIBLE else View.INVISIBLE
+		card?.visibility = now
+		meanings?.visibility = now
+		mover.seen(seen)
+	}
+
+	// ---- putting it away ----
+
+	override fun putAway() {
+		val was = open ?: return
+		was.all = meanings != null
+		closeCard()
+		hidden = was
+		changed()
+	}
+
+	fun bringBack() {
+		val was = hidden ?: return
+		openCard(was)
+		if (was.all) allMeanings()
 	}
 
 	// ---- what is pressed on the card ----
 
 	override fun step(by: Int) {
-		openCard(map?.beside(open ?: return, by) ?: return)
+		val from = open ?: return
+		openCard(Shown(from.map, from.map.beside(from.word, by) ?: return, from.line))
 		// On the way to another word, this one wasn't looked up.
-		main.postDelayed({ open?.let { map?.words?.get(it) }?.let(looked) }, STAYED)
+		main.postDelayed(::looked, STAYED)
 	}
 
 	override fun askAgain() {
@@ -185,46 +323,60 @@ class Study(
 	}
 
 	override fun allMeanings() {
-		val found = answer as? Answer.Found ?: return
-		val word = map?.words?.get(open ?: return) ?: return
-		val (_, at) = place ?: return
+		val shown = open ?: return
+		val found = shown.answer as? Answer.Found ?: return
+		val (_, card) = place ?: return
 		closeMeanings()
-		val view = AllMeanings(context, word, found, ::closeMeanings)
-		val margin = context.dp(8)
-		val width = maxOf(at.width, minOf(context.dp(400), screen.width - 2 * margin))
-		val left = at.left.coerceIn(screen.left + margin, maxOf(screen.left + margin, screen.right - margin - width))
+		meaningsAt = meaningsBy(card, shown, settings.ownPlace(game)) ?: return
+		meanings = AllMeanings(context, shown.asked, found, ::closeList).also { layer.show(it, meaningsAt) }
+		mover.follow(anew = true)
+	}
+
+	/** It grows from the card away from the text, or from the player's own place, and scrolls when that isn't enough. */
+	private fun meaningsBy(card: Box, shown: Shown, own: Own?): Box? {
+		val found = shown.answer as? Answer.Found ?: return null
+		val width = maxOf(card.width, minOf(context.dp(400), inside.width))
 		// Never smaller than the card, which stays open behind it.
-		val wanted = maxOf(layer.measure(view, width).second, at.height)
-		// It grows from the card away from the text, and scrolls when that isn't enough.
-		val up = at.bottom - screen.top - margin
-		val down = screen.bottom - margin - at.top
-		val overText = text()?.let { at.top < it.top } == true
-		view.also { meanings = it }
-		if (overText && up >= minOf(wanted, down)) {
-			val high = minOf(wanted, up)
-			layer.show(view, Box(left, at.bottom - high, left + width, at.bottom))
-		} else {
-			layer.show(view, Box(left, at.top, left + width, at.top + minOf(wanted, down)))
-		}
+		val wanted = maxOf(layer.measure(AllMeanings(context, shown.asked, found) {}, width).second, card.height)
+		if (own != null) return own.place.box(inside, width, minOf(wanted, inside.height))
+		val left = card.left.coerceIn(inside.left, maxOf(inside.left, inside.right - width))
+		val up = card.bottom - inside.top
+		val down = inside.bottom - card.top
+		val overText = text?.let { card.top < it.top } == true
+		if (!overText || up < minOf(wanted, down)) return Box(left, card.top, left + width, card.top + minOf(wanted, down))
+		return Box(left, card.bottom - minOf(wanted, up), left + width, card.bottom)
+	}
+
+	/** Back to the card behind it. */
+	private fun closeList() {
+		closeMeanings()
+		mover.follow()
 	}
 
 	private fun closeMeanings() {
 		meanings?.let(layer::remove)
 		meanings = null
+		card?.visibility = View.VISIBLE
+	}
+
+	private fun dropCard() {
+		card?.let(layer::remove)
+		card = null
+		place = null
+		automaticCard = null
 	}
 
 	override fun closeCard() {
 		main.removeCallbacksAndMessages(null)
+		mover.close()
 		closeMeanings()
-		card?.let(layer::remove)
-		card = null
-		place = null
-		answer = null
+		dropCard()
 		val was = open ?: return
 		open = null
 		mark()
 		// A screen reader goes on from the word it left.
-		rows.forEach { it.focus(was) }
+		if (was.map === map) views.forEach { it.focus(was.word) }
+		changed()
 	}
 
 	private companion object {

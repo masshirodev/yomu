@@ -1,5 +1,6 @@
 package dev.masshiro.yomu.core
 
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
@@ -17,6 +18,20 @@ data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
 
 	fun around(other: Box) =
 		Box(min(left, other.left), min(top, other.top), max(right, other.right), max(bottom, other.bottom))
+
+	fun shifted(dx: Int, dy: Int) = Box(left + dx, top + dy, right + dx, bottom + dy)
+
+	/** Moved back into [whole] where it reaches out of it, and cut only where it is larger. */
+	fun inside(whole: Box): Box {
+		val wide = min(width, whole.width)
+		val high = min(height, whole.height)
+		val x = left.coerceIn(whole.left, whole.right - wide)
+		val y = top.coerceIn(whole.top, whole.bottom - high)
+		return Box(x, y, x + wide, y + high)
+	}
+
+	/** How far their middles are apart. */
+	fun apart(other: Box) = hypot((left + right - other.left - other.right) / 2f, (top + bottom - other.top - other.bottom) / 2f)
 
 	/** At least half of the ground the two cover is shared. */
 	fun samePlaceAs(other: Box): Boolean {

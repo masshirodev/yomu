@@ -17,6 +17,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import dev.masshiro.yomu.core.Box
 import dev.masshiro.yomu.core.Journal
+import dev.masshiro.yomu.core.KeptLine
 import dev.masshiro.yomu.core.LineEvent
 import dev.masshiro.yomu.core.LineKeeper
 import dev.masshiro.yomu.core.Look
@@ -139,7 +140,9 @@ class ReaderService : AccessibilityService() {
 			}
 		}
 
-		override fun looked(word: Word) = journal.looked(word)
+		override fun looked(word: Word, line: KeptLine?) = journal.looked(word, line)
+
+		override fun line() = journal.current
 
 		override fun chooseStory() {
 			startActivity(StoryActivity.of(this@ReaderService, game.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
@@ -220,9 +223,9 @@ class ReaderService : AccessibilityService() {
 			if (!current.overlay.marking && name !in paused) current.guess()
 			return
 		}
-		current.journal.back(SystemClock.elapsedRealtime())
-		current.busy = true
 		val started = SystemClock.elapsedRealtime()
+		if (current.overlay.moves) current.journal.away(started) else current.journal.back(started)
+		current.busy = true
 		val keeps = settings.keepsReadings
 		val touches = current.touches
 		val roomIn = if (current.wantsRoom) game.screen else null

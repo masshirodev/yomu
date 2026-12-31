@@ -11,6 +11,12 @@ data class ReadLine(
 	val readMs: Long? = null,
 )
 
+/** A line whose card may be opened again after the game went on. It says what is known of it by then. */
+class KeptLine internal constructor(line: ReadLine) {
+	var line = line
+		internal set
+}
+
 /** A word whose card was opened. */
 data class Lookup(val id: String, val lemma: String, val surface: String, val pos: String, val at: Long)
 
@@ -35,7 +41,9 @@ class Journal(private val keeps: Keeps, private val newId: () -> String, private
 		fun lookup(line: ReadLine, lookup: Lookup)
 	}
 
-	private var line: ReadLine? = null
+	/** The line being read, or the last one that was. */
+	var current: KeptLine? = null
+		private set
 	/** The line's latest reading, which its words are made of. */
 	private var latest = ""
 	private var onScreen = false
@@ -78,12 +86,14 @@ class Journal(private val keeps: Keeps, private val newId: () -> String, private
 		onScreen = false
 	}
 
-	fun looked(word: Word) {
-		val line = line ?: return
+	/** [at] is the line the word is in: the one being read, or one from before. */
+	fun looked(word: Word, at: KeptLine? = current) {
+		if (at == null) return
 		// The word is in the latest reading, which can differ from the first.
-		val seen = line.copy(text = latest)
-		this.line = seen
-		keeps.lookup(seen, Lookup(newId(), word.lemma, word.surface, word.pos, clock()))
+		if (at === current) at.line = at.line.copy(text = latest)
+		keeps.lookup(at.line, Lookup(newId(), word.lemma, word.surface, word.pos, clock()))
+		// That one was over, and may be with yomu already: it goes again, with the word.
+		if (at !== current) keeps.line(at.line, due = true)
 	}
 
 	/** Nothing is read from now on, until [back]. */
@@ -98,7 +108,7 @@ class Journal(private val keeps: Keeps, private val newId: () -> String, private
 		if (since == null) since = now
 	}
 
-	private fun comesBack(text: String) = line != null && (LineKeeper.same(latest, text) || LineKeeper.surelyGrewInto(latest, text))
+	private fun comesBack(text: String) = current != null && LineKeeper.goesOn(latest, text)
 
 	private fun begin(text: String, now: Long) {
 		stopClock(now)
@@ -107,12 +117,15 @@ class Journal(private val keeps: Keeps, private val newId: () -> String, private
 		onScreen = true
 		over = false
 		latest = text
-		line = ReadLine(newId(), text, clock()).also { keeps.line(it, due = false) }
+		current = KeptLine(ReadLine(newId(), text, clock())).also { keeps.line(it.line, due = false) }
 	}
 
 	private fun grow(text: String) {
 		latest = text
-		line = line?.copy(text = text)?.also { keeps.line(it, due = false) }
+		current?.let {
+			it.line = it.line.copy(text = text)
+			keeps.line(it.line, due = false)
+		}
 	}
 
 	private fun stopClock(now: Long) {
@@ -121,6 +134,9 @@ class Journal(private val keeps: Keeps, private val newId: () -> String, private
 	}
 
 	private fun finish() {
-		line = line?.copy(readMs = read)?.also { keeps.line(it, due = true) }
+		current?.let {
+			it.line = it.line.copy(readMs = read)
+			keeps.line(it.line, due = true)
+		}
 	}
 }

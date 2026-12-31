@@ -124,6 +124,9 @@ class LineKeeper {
 		/** [grewInto], and the old line is long enough that a new one wouldn't happen to start with it. */
 		internal fun surelyGrewInto(before: String, after: String) = letters(before).length >= LONG && grewInto(before, after)
 
+		/** The line that was there, with more or slightly other text, and surely not another one. */
+		fun goesOn(before: String, after: String) = same(before, after) || surelyGrewInto(before, after)
+
 		private const val LONG = 8
 
 		/** Punctuation is what the reader wavers on most, and it never makes another line. */

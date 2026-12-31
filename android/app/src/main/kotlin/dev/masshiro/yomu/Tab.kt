@@ -3,7 +3,6 @@ package dev.masshiro.yomu
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
@@ -15,9 +14,11 @@ import dev.masshiro.yomu.core.Side
 import dev.masshiro.yomu.core.TabPlace
 import kotlin.math.hypot
 
-/** What the tab says while nothing is open. */
+/** What the tab says, and with it what a press does. */
 enum class TabSays(val words: Int) {
 	STUDY(R.string.tab_study),
+	OPEN(R.string.tab_open),
+	PUT_AWAY(R.string.tab_put_away),
 	PAUSED(R.string.tab_paused),
 	NEEDS_YOU(R.string.tab_needs_you),
 }
@@ -36,12 +37,15 @@ class Tab(context: Context, private val hears: Hears) : View(context) {
 		fun touchedOutside(x: Float, y: Float)
 	}
 
-	var says = TabSays.STUDY
-		set(value) {
-			field = value
-			contentDescription = context.getString(value.words)
-			invalidate()
-		}
+	private var says = TabSays.STUDY
+
+	/** [word] is the one that was put away. */
+	fun say(says: TabSays, word: String = "") {
+		this.says = says
+		contentDescription = context.getString(says.words, word)
+		invalidate()
+	}
+
 	var side = Side.LEFT
 		set(value) {
 			field = value
@@ -59,9 +63,14 @@ class Tab(context: Context, private val hears: Hears) : View(context) {
 	private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
 	init {
-		says = TabSays.STUDY
+		say(TabSays.STUDY)
 		isClickable = true
 		setOnClickListener { hears.tabPressed() }
+		// Only for a screen reader: a finger's hold is told from a drag below.
+		setOnLongClickListener {
+			hears.tabHeld()
+			true
+		}
 	}
 
 	override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -122,6 +131,7 @@ class Tab(context: Context, private val hears: Hears) : View(context) {
 @SuppressLint("ViewConstructor")
 class TabMoving(context: Context, private val says: TabSays, private val text: Box?) : View(context) {
 	private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+	private val marks = Marks(context)
 	private val at = RectF()
 	private var x = 0f
 	private var y = 0f
@@ -150,7 +160,7 @@ class TabMoving(context: Context, private val says: TabSays, private val text: B
 		val top = rest.top + context.dp(6f)
 		val left = if (rest.side == Side.LEFT) context.dp(4f) else width - context.dp(9f)
 		at.set(left, top, left + context.dp(5f), top + context.dp(36f))
-		dashed(canvas, context.dp(3f), context.dp(3f))
+		marks.dashed(canvas, at, context.dp(3f), context.dp(3f))
 
 		val round = context.dp(28f)
 		fill(0xBF000000.toInt())
@@ -167,35 +177,12 @@ class TabMoving(context: Context, private val says: TabSays, private val text: B
 
 	private fun drawText(canvas: Canvas, text: Box) {
 		at.set(text.left.toFloat(), text.top.toFloat(), text.right.toFloat(), text.bottom.toFloat())
-		dashed(canvas, context.dp(8f), context.dp(8f))
+		marks.dashed(canvas, at, context.dp(8f), context.dp(8f))
 		val words = context.getString(R.string.tab_keeps_off)
-		paint.textSize = android.util.TypedValue.applyDimension(
-			android.util.TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics,
-		)
-		val wide = paint.measureText(words)
-		val middle = at.centerX()
+		val (wide, high) = marks.size(words)
+		val left = at.centerX() - wide / 2
 		val bottom = at.bottom - context.dp(8f)
-		val high = paint.textSize + context.dp(10f)
-		fill(Ink.BACK)
-		canvas.drawRoundRect(
-			middle - wide / 2 - context.dp(12f), bottom - high, middle + wide / 2 + context.dp(12f), bottom,
-			context.dp(6f), context.dp(6f), paint,
-		)
-		fill(Ink.TEXT)
-		canvas.drawText(words, middle - wide / 2, bottom - high / 2 - (paint.ascent() + paint.descent()) / 2, paint)
-	}
-
-	/** White dashes on a dark line, to be seen on any picture. */
-	private fun dashed(canvas: Canvas, corner: Float, dash: Float) {
-		paint.style = Paint.Style.STROKE
-		paint.strokeWidth = context.dp(5f)
-		paint.color = Ink.BACK
-		canvas.drawRoundRect(at, corner, corner, paint)
-		paint.strokeWidth = context.dp(2f)
-		paint.color = Ink.TEXT
-		paint.pathEffect = DashPathEffect(floatArrayOf(dash, dash), 0f)
-		canvas.drawRoundRect(at, corner, corner, paint)
-		paint.pathEffect = null
+		marks.label(canvas, words, RectF(left, bottom - high, left + wide, bottom), Ink.TEXT)
 	}
 
 	private fun fill(colour: Int) {
@@ -204,11 +191,11 @@ class TabMoving(context: Context, private val says: TabSays, private val text: B
 	}
 }
 
-/** The bar itself, against [side] of a space [width] wide: whole, an outline, or shorter with an amber dot. */
+/** The bar itself, against [side] of a space [width] wide: one, two, an outline, or shorter with an amber dot. */
 private fun drawTab(canvas: Canvas, context: Context, paint: Paint, says: TabSays, side: Side, width: Float, top: Float) {
 	val edge = context.dp(1.5f)
-	fun bar(from: Float, wide: Float, high: Float, colour: Int) {
-		val left = if (side == Side.LEFT) context.dp(4f) else width - context.dp(4f) - wide
+	fun bar(from: Float, wide: Float, high: Float, colour: Int, inwards: Float = 0f) {
+		val left = if (side == Side.LEFT) context.dp(4f) + inwards else width - context.dp(4f) - wide - inwards
 		val round = wide / 2
 		paint.style = Paint.Style.FILL
 		paint.color = Ink.EDGE
@@ -217,7 +204,11 @@ private fun drawTab(canvas: Canvas, context: Context, paint: Paint, says: TabSay
 		canvas.drawRoundRect(left, top + from, left + wide, top + from + high, round, round, paint)
 	}
 	when (says) {
-		TabSays.STUDY -> bar(context.dp(6f), context.dp(5f), context.dp(36f), Ink.TEXT)
+		TabSays.STUDY, TabSays.OPEN -> bar(context.dp(6f), context.dp(5f), context.dp(36f), Ink.TEXT)
+		TabSays.PUT_AWAY -> {
+			bar(context.dp(6f), context.dp(5f), context.dp(36f), Ink.TEXT)
+			bar(context.dp(6f), context.dp(5f), context.dp(36f), Ink.TEXT, inwards = context.dp(9f))
+		}
 		TabSays.NEEDS_YOU -> {
 			bar(context.dp(6f), context.dp(5f), context.dp(24f), Ink.TEXT)
 			bar(context.dp(35f), context.dp(7f), context.dp(7f), Ink.AMBER)

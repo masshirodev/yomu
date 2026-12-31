@@ -169,6 +169,18 @@ class JournalTest {
 		assertEquals("0" to Lookup("1", "鳴る", "鳴っ", "動詞", 1_004_000), lookups.single())
 	}
 
+	@Test
+	fun `a word looked up in an earlier line goes with that line, which is sent again`() {
+		see(A)
+		val earlier = journal.current
+		see(B)
+		val sent = lines["0"]!!
+		journal.looked(WORD, earlier)
+		assertEquals("0", lookups.single().first)
+		assertEquals(sent, lines["0"])
+		assertEquals(true, "0" in due)
+	}
+
 	private companion object {
 		const val A = "古い塔の鐘が鳴った。"
 		const val B = "誰もいないはずなのに。"

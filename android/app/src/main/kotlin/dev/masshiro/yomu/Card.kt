@@ -13,6 +13,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.LocaleSpan
 import android.text.style.TypefaceSpan
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageButton
@@ -41,7 +42,15 @@ enum class CardForm { ROOM, SIDE, STRIP }
 
 /** The word that was tapped. Its height is the same for every word, so what is pressed stays in place. */
 @SuppressLint("ViewConstructor")
-class Card(context: Context, private val form: CardForm, private val hears: CardHears) : LinearLayout(context) {
+class Card(
+	context: Context,
+	private val form: CardForm,
+	private val hears: CardHears,
+	/** The line the word is in, when the game is past it. */
+	earlier: String?,
+	/** Moves the card when it is dragged by anything but its small bar. */
+	private val grab: Grab?,
+) : LinearLayout(context) {
 	private val title = line(if (form == CardForm.STRIP) 19f else 22f, Ink.TEXT)
 	private val meaning = line(15f, Ink.TEXT)
 	private val before = icon(context, R.drawable.before, R.string.card_before) { hears.step(-1) }
@@ -64,6 +73,14 @@ class Card(context: Context, private val form: CardForm, private val hears: Card
 		importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
 		val lines = context.dp(PanelBack.LINES)
 		setPadding(lines.toInt(), lines.toInt(), lines.toInt(), lines.toInt())
+		if (earlier != null) {
+			addView(line(13f, Ink.SECOND).apply {
+				maxLines = if (form == CardForm.SIDE) 3 else 1
+				text = SpannableStringBuilder(context.getString(R.string.card_earlier)).append("  ").apply { add(earlier, LocaleSpan(Locale.JAPANESE), ForegroundColorSpan(Ink.TEXT)) }
+				setPadding(context.dp(14), context.dp(12), context.dp(14), context.dp(7))
+			}, wide())
+			rule()
+		}
 		if (form == CardForm.SIDE) {
 			title.setLines(4)
 			said.setPadding(context.dp(12), context.dp(10), context.dp(12), context.dp(8))
@@ -100,6 +117,15 @@ class Card(context: Context, private val form: CardForm, private val hears: Card
 				meaning.compoundDrawablePadding = context.dp(4)
 			}
 		}
+	}
+
+	/** Under 8 dp a press stays with what was pressed; from there on the finger moves the card. */
+	override fun onInterceptTouchEvent(event: MotionEvent) = grab?.touch(event) == true
+
+	@SuppressLint("ClickableViewAccessibility")
+	override fun onTouchEvent(event: MotionEvent): Boolean {
+		grab?.touch(event)
+		return true
 	}
 
 	/** [answer] is null until it comes. */
@@ -268,7 +294,7 @@ private fun AbsoluteSizeSpan.scaled(context: Context) = AbsoluteSizeSpan(
 	android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, size.toFloat(), context.resources.displayMetrics).toInt(),
 )
 
-private fun icon(context: Context, picture: Int, label: Int, then: () -> Unit) = ImageButton(context, null, 0).apply {
+fun icon(context: Context, picture: Int, label: Int, then: () -> Unit) = ImageButton(context, null, 0).apply {
 	setImageResource(picture)
 	scaleType = android.widget.ImageView.ScaleType.CENTER
 	contentDescription = context.getString(label)

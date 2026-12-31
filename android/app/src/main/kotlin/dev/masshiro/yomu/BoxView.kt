@@ -35,6 +35,7 @@ class BoxView(
 	private var fingerX = 0
 	private var fingerY = 0
 	private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+	private val marks = Marks(context)
 	private val at = RectF()
 	private val outline = Path()
 
@@ -104,7 +105,7 @@ class BoxView(
 		val lit = taken ?: chosen
 		for (part in Part.entries) if (part != Part.WHOLE) drawHandle(canvas, part, part == lit)
 		enlarged()?.let { (place, x, y) -> drawEnlarged(canvas, place, x, y) }
-		if (taken != null) drawFinger(canvas)
+		if (taken != null) marks.finger(canvas, fingerX.toFloat(), fingerY.toFloat())
 	}
 
 	private lateinit var on: Canvas
@@ -204,20 +205,6 @@ class BoxView(
 		at.inset(context.dp(2.5f), context.dp(2.5f))
 		stroke(at, round, 5f, Ink.BACK)
 		stroke(at, round, 2f, Ink.TEXT)
-	}
-
-	private fun drawFinger(canvas: Canvas) {
-		val round = context.dp(24f)
-		paint.color = 0x47FFFFFF
-		canvas.drawCircle(fingerX.toFloat(), fingerY.toFloat(), round, paint)
-		paint.style = Paint.Style.STROKE
-		paint.strokeWidth = context.dp(4f)
-		paint.color = Ink.BACK
-		canvas.drawCircle(fingerX.toFloat(), fingerY.toFloat(), round, paint)
-		paint.strokeWidth = context.dp(2f)
-		paint.color = Ink.TEXT
-		canvas.drawCircle(fingerX.toFloat(), fingerY.toFloat(), round, paint)
-		paint.style = Paint.Style.FILL
 	}
 
 	private fun dp(value: Int) = context.dp(value)

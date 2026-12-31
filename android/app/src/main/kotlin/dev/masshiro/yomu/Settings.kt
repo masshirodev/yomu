@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import dev.masshiro.yomu.core.Box
 import dev.masshiro.yomu.core.Name
+import dev.masshiro.yomu.core.OwnPlace
 import dev.masshiro.yomu.core.Side
 import dev.masshiro.yomu.core.Story
 import dev.masshiro.yomu.core.TabPlace
@@ -91,6 +92,20 @@ class Settings(context: Context) {
 		numbers("tab", game)?.let { (side, top) -> TabPlace(Side.entries[side], top) }
 
 	fun keepTab(game: Overlay.Game, place: TabPlace) = keep("tab", game, place.side.ordinal, place.top)
+
+	/** Where the player put the panels, if they did. */
+	fun ownPlace(game: Overlay.Game): Own? = numbers("panels", game)?.let { (form, width, side, across, fromTop, down) ->
+		Own(CardForm.entries[form], width, OwnPlace(Side.entries[side], across, fromTop == 1, down))
+	}
+
+	/** Null: where they go by themselves again. */
+	fun keepPlace(game: Overlay.Game, own: Own?) {
+		if (own == null) return store.edit().remove(key("panels", game)).apply()
+		val place = own.place
+		keep("panels", game, own.form.ordinal, own.width, place.side.ordinal, place.across, if (place.fromTop) 1 else 0, place.down)
+	}
+
+	private operator fun List<Int>.component6() = get(5)
 
 	private fun numbers(what: String, game: Overlay.Game) =
 		store.getString(key(what, game), null)?.split(',')?.map(String::toInt)

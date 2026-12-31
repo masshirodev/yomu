@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import dev.masshiro.yomu.core.Box
+import dev.masshiro.yomu.core.KeptLine
 import dev.masshiro.yomu.core.Side
 import dev.masshiro.yomu.core.TabPlace
 import dev.masshiro.yomu.core.Word
@@ -31,8 +32,10 @@ class Overlay(context: Context, private val settings: Settings, private val game
 		fun keepPicture(then: ((Bitmap, Box) -> Unit)?)
 		/** Marking or being asked is over: look at the game again. */
 		fun marked()
-		/** They opened this word's card. */
-		fun looked(word: Word)
+		/** They wanted to know this word, of the line being read or of one before it. */
+		fun looked(word: Word, line: KeptLine?)
+		/** The line being read. */
+		fun line(): KeptLine?
 		/** Opens the choice of which story this game is. */
 		fun chooseStory()
 		/** They touched the game itself, not anything of ours. */
@@ -45,15 +48,18 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	private val size = context.dp(Tab.SIZE)
 	private val tab = Tab(this.context, this)
 	private var place = settings.tab(game) ?: firstPlace()
+	private var says = TabSays.STUDY
 	private var menu: View? = null
 	private var moving: TabMoving? = null
 	private var sliding: ValueAnimator? = null
 	private var asked: List<View> = emptyList()
-	val study = Study(this.context, layer, game.screen, dictionary, { text }, { place.box(game.screen, size) }, asks::keepPicture, asks::looked)
+	val study = Study(this.context, layer, game, settings, dictionary, { place.box(game.screen, size) }, asks, ::refresh)
 
 	/** Nothing is read while the player marks or is asked. */
 	var marking = false
 		private set
+	/** The player moves something of yomu's, and isn't reading. */
+	val moves get() = moving != null || study.moves
 	/** Where the text would be, from another shape of screen. */
 	private var guess: Box? = null
 	private var guessedFrom: Shot? = null
@@ -63,7 +69,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	var paused = false
 		set(value) {
 			field = value
-			if (value) study.clear()
+			if (value) study.close()
 			refresh()
 		}
 	var needsYou = false
@@ -79,12 +85,20 @@ class Overlay(context: Context, private val settings: Settings, private val game
 
 	fun close() {
 		sliding?.cancel()
-		study.clear()
+		study.close()
 		layer.clear()
 	}
 
 	private fun refresh() {
-		tab.says = if (needsYou) TabSays.NEEDS_YOU else if (paused) TabSays.PAUSED else TabSays.STUDY
+		val away = study.away
+		says = when {
+			needsYou -> TabSays.NEEDS_YOU
+			paused -> TabSays.PAUSED
+			study.opened -> TabSays.OPEN
+			away != null -> TabSays.PUT_AWAY
+			else -> TabSays.STUDY
+		}
+		tab.say(says, away.orEmpty())
 	}
 
 	/** High on the left, where a thumb isn't, unless the text is there. */
@@ -98,14 +112,20 @@ class Overlay(context: Context, private val settings: Settings, private val game
 
 	// ---- the tab ----
 
-	override fun tabPressed() = if (menu == null) openMenu() else closeMenu()
+	/** Puts away what is open or brings it back; with neither, the menu. */
+	override fun tabPressed() = when {
+		menu != null -> closeMenu()
+		study.opened -> study.putAway()
+		says == TabSays.PUT_AWAY -> study.bringBack()
+		else -> openMenu()
+	}
 
 	override fun tabHeld() = openMenu()
 
 	override fun tabMoving(x: Int, y: Int) {
 		sliding?.cancel()
 		closeMenu()
-		val guide = moving ?: TabMoving(context, tab.says, text).also {
+		val guide = moving ?: TabMoving(context, says, text).also {
 			moving = it
 			layer.show(it, game.screen, touches = false)
 		}
@@ -140,7 +160,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 		if ((x != 0f || y != 0f) && layer.holds(x, y)) return
 		closeMenu()
 		// The game may be on its next line already; if not, this one is back in a moment.
-		study.clear()
+		study.close()
 		asks.touchedGame()
 	}
 
@@ -190,7 +210,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	private fun mark(from: Box?) {
 		if (marking) return
 		marking = true
-		study.clear()
+		study.close()
 		asks.shot { shot ->
 			val start = from ?: (shot?.room?.game ?: game.screen).usualPlace()
 			lateinit var view: Marking

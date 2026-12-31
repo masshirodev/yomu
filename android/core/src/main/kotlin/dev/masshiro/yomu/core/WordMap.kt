@@ -16,6 +16,8 @@ class WordMap private constructor(
 	/** Where a touch means word number [word], and where that word is drawn. */
 	data class Area(val word: Int, val at: Box, val drawn: Box)
 
+	val text get() = words.joinToString("") { it.surface }
+
 	/** The words a card can open, in reading order. */
 	private val open = words.indices.filter { words[it].lookupable }
 

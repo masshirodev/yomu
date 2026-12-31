@@ -60,6 +60,8 @@ class ReaderServiceTest {
 
 	private companion object {
 		const val TAB = "yomu: Study is on. Opens the menu"
+		const val OPEN_TAB = "yomu: a card is open. Puts it away"
+		const val GRIP = "Move or hide. Drag it, or press it for buttons"
 
 		/** Higher than the line under a word, in pixels. */
 		const val FRAME = 60
@@ -614,6 +616,196 @@ class ReaderServiceTest {
 		}
 	}
 
+	@Test
+	fun aDraggedCardStaysThereAndTheNextOneOpensThere() = Yomu().use { yomu ->
+		connected(yomu)
+		start("昔の学校の/覚えてる？", "--ez bright true")
+		tapWord("学校、がっこう")
+		waitFor("the meaning") { find("学校、がっこう. school. All meanings") != null }
+		val automatic = find("Word before")!!
+		val grip = find(GRIP)!!
+		assertTrue("$grip is large enough to press", grip.height() >= 24 * dp && grip.width() >= 48 * dp - 1)
+		finger("DOWN", grip)
+		finger("MOVE", grip.by(100, 300))
+		shot("move")
+		finger("MOVE", Rect(SceneActivity.LEFT + 500, SceneActivity.TOP, SceneActivity.LEFT + 502, SceneActivity.TOP + 2))
+		shot("move-covers")
+		val far = Rect(1300, 1300, 1302, 1302)
+		finger("MOVE", far)
+		finger("UP", far)
+		waitFor("the card where it was put") { find("Word before")!!.top > 1200 }
+		val put = find("Word before")!!
+		shot("move-rest")
+		assertTrue("the word stays open", find("学校、がっこう. school. All meanings") != null)
+
+		tapWord("覚え、おぼえ")
+		waitFor("the next word") { find("Not in the dictionary") != null }
+		assertEquals(put, find("Word before"))
+		tap(OPEN_TAB)
+		waitFor("it to go") { find("Word before") == null }
+		scene("昔の学校の", "--ez bright true")
+		waitFor("the new line's words") { find("覚え、おぼえ") == null && find("学校、がっこう") != null }
+		tapWord("学校、がっこう")
+		waitFor("the card in the player's place") { find("Word before") == put }
+		tap("学校、がっこう. school. All meanings")
+		waitFor("the list") { find("1  school  noun") != null }
+		val list = find("Close")!!
+		assertTrue("$list grows from there and stays on the screen", Rect(0, 0, screen.width(), screen.height()).contains(list))
+		shot("move-list")
+		tap("Close")
+		waitFor("the card again") { find("1  school  noun") == null }
+		SystemClock.sleep(500)
+
+		// By the card itself, back to where it goes by itself.
+		val from = find("学校、がっこう. school. All meanings")!!
+		finger("DOWN", from)
+		finger("MOVE", from.by(0, -100))
+		val home = from.by(automatic.left - put.left + 20, automatic.top - put.top + 20)
+		finger("MOVE", home)
+		shot("move-near")
+		finger("UP", home)
+		waitFor("its automatic place") { find("Word before") == automatic }
+		assertEquals("the drag was no press", null, find("1  school  noun"))
+		assertEquals(null, settings.ownPlace(here()))
+		assertEquals("the game heard none of it", emptyList<String>(), game())
+	}
+
+	@Test
+	fun theCardMovesWithoutDragging() {
+		start("昔の学校の")
+		tapWord("学校、がっこう")
+		waitFor("the card") { find("Word before") != null }
+		val before = find("Word before")!!
+		tap(GRIP)
+		waitFor("the buttons") { find("Move up") != null && find("Word before") == null }
+		repeat(3) { tap("Move down") }
+		tap("Move right")
+		shot("move-buttons")
+		tap("Done")
+		waitFor("the card") { find("Word before") != null }
+		val step = Math.round(24 * dp)
+		assertEquals(before.by(step, 3 * step), find("Word before"))
+
+		tap(GRIP)
+		tap("Automatic place")
+		tap("Done")
+		waitFor("the card where it was") { find("Word before") == before }
+		tap(GRIP)
+		tap("Hide")
+		waitFor("it to be put away") { find("yomu: 学校 is put away. Brings it back") != null && find("Move up") == null }
+		assertEquals("the game heard none of it", emptyList<String>(), game())
+	}
+
+	@Test
+	fun onePressPutsTheCardAwayAndOneBringsItBack() = Yomu().use { yomu ->
+		connected(yomu)
+		settings.choose(game, Story("tower", "The tower"))
+		start("昨日の約束を忘れていた。", "--ei band 500")
+		tapWord("約束、やくそく")
+		waitFor("the meaning") { find("promise; appointment") != null }
+		val card = find("Word before")!!
+		tap("All meanings")
+		waitFor("the list") { find("2  rule  noun") != null }
+		tap(OPEN_TAB)
+		waitFor("nothing over the game") { find("Word before") == null && find("2  rule  noun") == null && find(GRIP) == null }
+		val back = "yomu: 約束 is put away. Brings it back"
+		assertTrue(find(back) != null)
+		shot("away")
+		assertTrue("words can still be tapped", find("昨日、きのう") != null)
+		tap(back)
+		waitFor("all of it again") { find("2  rule  noun") != null }
+		assertEquals("the same line", null, earlierLine())
+		tap("Close")
+		waitFor("the card") { find("2  rule  noun") == null }
+		SystemClock.sleep(500)
+		tap(OPEN_TAB)
+		waitFor("it to go") { find(back) != null }
+
+		scene("誰もいないはずなのに。", "--ei band 500")
+		waitFor("the next line's words") { find("誰、だれ") != null }
+		assertTrue("it is kept over a new line", find(back) != null)
+		tap(back)
+		waitFor("the card, and which line it is of") { earlierLine() != null && find("promise; appointment") != null }
+		shot("away-earlier")
+		assertTrue("${find("Word before")} is under the game, like $card", find("Word before")!!.top >= screen.height() - 500)
+		waitFor("the first line to be with yomu") { yomu.lines().isNotEmpty() }
+		tap("Word after")
+		tap("Word after")
+		SystemClock.sleep(1_500)
+		run("input keyevent KEYCODE_HOME")
+		waitFor("the lookups") { yomu.lookups().size == 2 }
+		assertEquals(listOf("約束", "忘れる"), yomu.lookups().map { it.getJSONObject("payload").getString("lemma") })
+		assertEquals("the word went with its own line", "昨日の約束を忘れていた。", yomu.linesBeforeLookup(1))
+	}
+
+	@Test
+	fun holdingTheTabOpensTheMenuWhateverIsOpenAndAnotherWordReplacesWhatWasPutAway() {
+		start("昔の学校の")
+		tapWord("学校、がっこう")
+		waitFor("the card") { find("Word before") != null }
+		val at = find(OPEN_TAB)!!
+		tap(at)
+		waitFor("it to be put away") { find("yomu: 学校 is put away. Brings it back") != null }
+		run("input swipe ${at.centerX()} ${at.centerY()} ${at.centerX()} ${at.centerY()} 900")
+		waitFor("the menu") { find("Pause yomu") != null }
+		run("input tap 1500 300")
+		waitFor("only the menu to close") { find("Pause yomu") == null && find("yomu: 学校 is put away. Brings it back") != null }
+		tapWord("昔、むかし")
+		waitFor("the other card") { find(OPEN_TAB) != null }
+		tapWord("昔、むかし")
+		waitFor("nothing to be left") { find(TAB) != null }
+	}
+
+	@Test
+	fun movingFitsInEveryShape() {
+		try {
+			movedIn("folded-side", 2376, 968, 700)
+			run("settings put system font_scale 2.0")
+			movedIn("large", screen.width(), screen.height(), SceneActivity.TOP)
+			movedIn("large-folded-upright", 968, 2376, 1200)
+		} finally {
+			run("settings put system font_scale 1.0")
+			run("wm size reset")
+		}
+	}
+
+	private fun movedIn(name: String, width: Int, height: Int, top: Int) {
+		shape(width, height, top)
+		start("昔の学校の", "--ei top $top --ez bright true")
+		tapWord("学校、がっこう")
+		waitFor("the card in $name") { find(GRIP) != null }
+		tap(GRIP)
+		val whole = Rect(0, 0, width, height)
+		for (button in listOf("Move left", "Move up", "Move down", "Move right", "Automatic place", "Hide", "Done")) {
+			waitFor(button) { find(button) != null }
+			val at = find(button)!!
+			assertTrue("$name: $button is whole, $at", whole.contains(at) && at.height() >= 48 * dp - 1 && at.width() >= 48 * dp - 1)
+		}
+		repeat(3) { tap("Move up") }
+		shot("move-buttons-$name")
+		tap("Done")
+		waitFor("the bar") { find(GRIP) != null }
+		val grip = find(GRIP)!!
+		finger("DOWN", grip)
+		finger("MOVE", grip.by(0, -60))
+		finger("MOVE", Rect(width - 4, 0, width, 4))
+		shot("move-$name")
+		finger("UP", Rect(width - 4, 0, width, 4))
+		waitFor("the card in the corner") { find(GRIP)?.top == 0 }
+		assertTrue("$name: ${find("Word after")}", whole.contains(find("Word after")!!))
+		assertTrue("$name: ${find(GRIP)} can be pressed there", find(GRIP)!!.height() >= 24 * dp - 1)
+	}
+
+	private val dp = app.resources.displayMetrics.density
+
+	private fun Rect.by(dx: Int, dy: Int) = Rect(this).apply { offset(dx, dy) }
+
+	/** The line a brought back card says it is of. */
+	private fun earlierLine() = shell.windows
+		.filter { it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
+		.mapNotNull { it.root }.flatMap(::all)
+		.firstOrNull { it.text?.startsWith("An earlier line") == true }?.text?.toString()
+
 	private fun waitingLines(): List<String> = Outbox.of(app).readableDatabase.rawQuery("SELECT text FROM lines ORDER BY n", null).use { rows ->
 		generateSequence { if (rows.moveToNext()) rows.getString(0) else null }.toList()
 	}
@@ -631,6 +823,12 @@ class ReaderServiceTest {
 		private val sent: MutableList<Pair<String, JSONObject>> = Collections.synchronizedList(ArrayList())
 
 		fun lines() = sent.toList().filter { it.first == "/api/phone/lines" }.map { it.second }
+		/** The line that was sent last before that lookup. */
+		fun linesBeforeLookup(at: Int): String {
+			val all = sent.toList()
+			val lookup = all.withIndex().filter { it.value.first == "/api/phone/events" }[at].index
+			return all.take(lookup).last { it.first == "/api/phone/lines" }.second.getString("text")
+		}
 		fun lookups() = sent.toList().filter { it.first == "/api/phone/events" }.map { it.second }
 
 		init {
@@ -734,7 +932,6 @@ class ReaderServiceTest {
 
 		// The box starts wide and low in the picture; its bottom right corner goes first, then the whole of it.
 		val start = Box(screen.width() * 15 / 100, screen.height() * 72 / 100, screen.width() * 85 / 100, screen.height() * 92 / 100)
-		val dp = app.resources.displayMetrics.density
 		val corner = (10 * dp).toInt()
 		drag(start.right + corner, start.bottom + corner, start.left + 900 + corner, start.top + 200 + corner)
 		drag(start.left + 450, start.top + 100, SceneActivity.LEFT + 410, SceneActivity.TOP + 30)

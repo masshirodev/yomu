@@ -4,6 +4,8 @@
 	<string name="reader_about">Reads the text you mark in the games you choose, while they are open. The text and the words you tap go to your own yomu. The pictures it takes never leave the phone.</string>
 
 	<string name="tab_study">yomu: Study is on. Opens the menu</string>
+	<string name="tab_open">yomu: a card is open. Puts it away</string>
+	<string name="tab_put_away">yomu: %s is put away. Brings it back</string>
 	<string name="tab_paused">yomu is paused. Opens the menu</string>
 	<string name="tab_needs_you">yomu: something needs you. Opens the menu</string>
 	<string name="tab_keeps_off">Keeps off the game’s text</string>
@@ -18,8 +20,34 @@
 	<string name="menu_leave">Leave: no yomu in this game</string>
 	<string name="menu_close">Close: no yomu until you open its app</string>
 
+	<string name="move_grip">Move or hide. Drag it, or press it for buttons</string>
+	<string name="move_title">Move or hide the card</string>
+	<string name="move_automatic">Automatic</string>
+	<string name="move_automatic_place">Automatic place</string>
+	<string name="move_let_go">Let go: automatic place</string>
+	<string name="move_text">The game’s text</string>
+	<string name="move_covers">Covers the game’s text</string>
+	<string name="move_hide">Hide</string>
+	<string name="move_done">Done</string>
+	<string name="move_panel_left">Move left</string>
+	<string name="move_panel_right">Move right</string>
+	<string name="move_panel_up">Move up</string>
+	<string name="move_panel_down">Move down</string>
+	<string-array name="move_near">
+		<item>Near the top left</item>
+		<item>Near the top</item>
+		<item>Near the top right</item>
+		<item>Near the left</item>
+		<item>In the middle</item>
+		<item>Near the right</item>
+		<item>Near the bottom left</item>
+		<item>Near the bottom</item>
+		<item>Near the bottom right</item>
+	</string-array>
+
 	<string name="lens_away">Let go to close</string>
 	<string name="card_title">The word you tapped</string>
+	<string name="card_earlier">An earlier line</string>
 	<string name="card_before">Word before</string>
 	<string name="card_after">Word after</string>
 	<string name="card_all">All meanings</string>

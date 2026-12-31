@@ -177,7 +177,10 @@ game. Places are screen pixels throughout, the same as in the pictures.
 
 | Piece                | Where  | What                                                             |
 | -------------------- | ------ | ---------------------------------------------------------------- |
-| `Tab`, `TabMoving`   | `app`  | The mark at the edge: press or hold for the menu, drag to move   |
+| `Tab`, `TabMoving`   | `app`  | The mark at the edge: hides, brings back, or opens the menu      |
+| `Mover`              | `app`  | Moves the open panel, by its small bar, itself, or buttons       |
+| `OwnPlace`, `gripBy` | `core` | Where the player put the panels, and where the bar is touched    |
+| `Marks`              | `app`  | Outlines, labels and the finger, drawn on the game               |
 | `TabPlace`           | `core` | Where it may rest: at an edge, off the game's text               |
 | `Room`               | `core` | The empty space around a game, told from the picture alone       |
 | `stripBy`            | `core` | Where a panel goes when there is none                            |
@@ -191,6 +194,20 @@ game. Places are screen pixels throughout, the same as in the pictures.
 - **The back gesture** starts at the same edge as the tab. The tab claims its own
   48 dp of it with `systemGestureExclusionRects`. **Not yet proved on a phone:** no
   emulator tried has a working back swipe, so the test for it is skipped there.
+- **One press on the tab** puts away what is open, one more brings it back, and
+  with neither it opens the menu. Holding it always opens the menu. What is put
+  away stays through new lines until another word is opened or the game is left.
+  Brought back after its line, a card says so and which line it is of, stays until
+  the game is touched, and files its lookups under that line (`KeptLine`).
+- **The player's own place** comes before the automatic ones. There is one for all
+  panels, kept for each game and shape of screen, as distances from the nearest
+  edges, so a larger panel grows towards the middle. The card keeps the form it
+  had when it was moved. Letting go within 28 dp of the automatic place forgets it.
+- **A panel over the game's text** is warned about and allowed.
+- **Reading time stands still** while something of yomu's is moved.
+- **The small bar's touch area** is a window above the panel, cut short where a row
+  of the game's text is: words come first. All meanings scrolls, so that list is
+  moved by its bar only.
 - **`Room`** looks for dark, plain squares joined to the screen's edge. A
   gamepad's faint buttons aren't plain, so no panel lands on them. The largest
   piece that isn't empty is the game's own picture.
