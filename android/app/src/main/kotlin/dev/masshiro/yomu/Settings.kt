@@ -17,6 +17,13 @@ class Settings(context: Context) {
 			store.edit().putStringSet("games", value).apply()
 		}
 
+	/** The player closed yomu: it does nothing in any game until its own app is opened. */
+	var closed: Boolean
+		get() = store.getBoolean("closed", false)
+		set(value) {
+			store.edit().putBoolean("closed", value).apply()
+		}
+
 	/** Keeps each new reading and its picture on the phone, to look into a misread. Off unless asked for. */
 	var keepsReadings: Boolean
 		get() = store.getBoolean("keeps-readings", false)

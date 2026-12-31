@@ -171,6 +171,29 @@ class ReaderServiceTest {
 	}
 
 	@Test
+	fun closingTakesYomuOutOfEveryGameUntilItsAppIsOpened() {
+		start("古い塔の鐘が鳴った。")
+		waitFor("the line") { lines().size == 1 }
+		val box = settings.box(here())
+		tap(tab())
+		waitFor("the menu") { find("Leave: no yomu in this game") != null }
+		shot("menu")
+		tap("Close: no yomu until you open its app")
+		waitFor("the tab to go") { find(TAB) == null }
+		run("input keyevent KEYCODE_HOME")
+		scene("誰もいないはずなのに。")
+		SystemClock.sleep(3_000)
+		assertEquals("closed, it stays closed", null, find(TAB))
+		assertEquals(1, lines().size)
+
+		run("am start -W -n ${app.packageName}/dev.masshiro.yomu.MainActivity")
+		scene("誰もいないはずなのに。")
+		waitFor("the new line") { lines().lastOrNull() == "Appeared 誰もいないはずなのに。" }
+		assertEquals(setOf(game), settings.games)
+		assertEquals(box, settings.box(here()))
+	}
+
+	@Test
 	fun theTabGoesWhereItIsDraggedAndStaysThere() {
 		start("古い塔の鐘が鳴った。")
 		val put = dragsAcrossAndBack()

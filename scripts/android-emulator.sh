@@ -24,7 +24,15 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 # hides every app from yomu.
 "$ADB" shell settings put global hide_error_dialogs 1
 HUNG=$("$ADB" shell dumpsys window | sed -n 's/.*mCurrentFocus=.*Application Not Responding: \([^}]*\)}.*/\1/p' | tr -d '\r')
-[ -z "$HUNG" ] || "$ADB" shell am force-stop "$HUNG"
+if [ "$HUNG" = com.android.systemui ]; then
+	# Its own dialog outlives a force-stop, so press "Wait".
+	"$ADB" shell uiautomator dump /sdcard/yomu-ui.xml >/dev/null
+	AT=$("$ADB" shell "cat /sdcard/yomu-ui.xml; rm /sdcard/yomu-ui.xml" |
+		sed -n 's/.*text="Wait"[^>]*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+	[ -z "$AT" ] || "$ADB" shell input tap $(echo "$AT" | awk '{ print int(($1 + $3) / 2), int(($2 + $4) / 2) }')
+elif [ -n "$HUNG" ]; then
+	"$ADB" shell am force-stop "$HUNG"
+fi
 
 # am instrument exits 0 whatever happened, so its words decide.
 run() {

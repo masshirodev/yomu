@@ -20,6 +20,8 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	interface Asks {
 		fun pause(paused: Boolean)
 		fun leave()
+		/** No yomu in any game until its app is opened. */
+		fun shut()
 		/** A picture of the game now; null when there is none. */
 		fun shot(then: (Shot?) -> Unit)
 		fun read(shot: Shot, box: Box, then: (String) -> Unit)
@@ -146,6 +148,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 		}
 		if (marked == null) view.findViewById<View>(R.id.pause).visibility = View.GONE
 		view.findViewById<TextView>(R.id.leave).choose(asks::leave)
+		view.findViewById<TextView>(R.id.close).choose(asks::shut)
 		menu = view
 		val (width, height) = layer.measure(view, game.screen.width)
 		val edge = context.dp(14f - PanelBack.LINES).toInt()

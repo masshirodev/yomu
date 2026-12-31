@@ -91,6 +91,11 @@ game. Places are screen pixels throughout, the same as in the pictures.
   yomu asks if it fits.
 - **A game with no box** shows the dot on the tab. Marking doesn't open by itself,
   because a game starts on a title screen with nothing to mark.
+- **Three ways to stop:** _Pause_ keeps the tab and lasts until resumed. _Leave_
+  unticks this game. _Close_ (`Settings.closed`) takes yomu out of every game
+  until its own app is opened, and forgets nothing. The accessibility service
+  stays on but takes no picture; turning it off as well would mean a trip to
+  Android's settings each time.
 
 **What leaves the phone:** no picture, ever. ML Kit also reports statistics about
 each reading to Google; the manifest takes out the parts that send them, so its

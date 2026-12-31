@@ -63,6 +63,11 @@ class ReaderService : AccessibilityService() {
 			stop()
 		}
 
+		override fun shut() {
+			settings.closed = true
+			stop()
+		}
+
 		/** Where a box from another shape of screen would be on this one, until the player says. */
 		var guess: Box? = null
 		private var guessing = false
@@ -146,6 +151,7 @@ class ReaderService : AccessibilityService() {
 
 	private fun step() {
 		val eyes = eyes ?: return
+		if (settings.closed) return stop()
 		val window = front()
 		if (window == null || !awake()) return stop()
 		// Now and then Android can't say yet whose window it is, and nothing tells us when it can.

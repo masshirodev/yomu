@@ -30,6 +30,8 @@ class MainActivity : Activity() {
 		super.onResume()
 		findViewById<View>(R.id.service_off).visibility = if (reads()) View.GONE else View.VISIBLE
 		val settings = Settings(this)
+		// Opening the app is how a closed yomu is started again.
+		settings.closed = false
 		val list = findViewById<ListView>(R.id.games)
 		// The chosen ones first; a chosen game can also be left from its own menu, so this is read anew each time.
 		val chosen = settings.games

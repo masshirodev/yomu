@@ -18,4 +18,9 @@
 		android:id="@+id/leave"
 		style="@style/MenuRow"
 		android:text="@string/menu_leave" />
+
+	<TextView
+		android:id="@+id/close"
+		style="@style/MenuRow"
+		android:text="@string/menu_close" />
 </LinearLayout>
