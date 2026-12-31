@@ -1,0 +1,889 @@
+「ねえ、昨日の約束、ちゃんと覚えてる？」
+「	「	「	記号	false	「
+ねえ	ねえ	ねえ	感動詞	true	nee
+、	、	、	記号	false	、
+昨日	昨日	きのう	名詞	true	kinou
+の	の	の	助詞	true	no
+約束	約束	やくそく	名詞	true	yakusoku
+、	、	、	記号	false	、
+ちゃんと	ちゃんと	ちゃんと	副詞	true	chanto
+覚え	覚える	おぼえ	動詞	true	oboe
+てる	てる	てる	動詞	true	teru
+？	？	？	記号	false	？
+」	」	」	記号	false	」
+
+うん、もちろん。忘れるわけないじゃない。
+うん	うん	うん	感動詞	true	un
+、	、	、	記号	false	、
+もちろん	もちろん	もちろん	副詞	true	mochiron
+。	。	。	記号	false	。
+忘れる	忘れる	わすれる	動詞	true	wasureru
+わけ	わけ	わけ	名詞	true	wake
+ない	ない	ない	形容詞	true	nai
+じゃ	じゃ	じゃ	助詞	true	ja
+ない	ない	ない	助動詞	true	nai
+。	。	。	記号	false	。
+
+古い扉が軋んだ音を立てて、ゆっくりと開いた。
+古い	古い	ふるい	形容詞	true	furui
+扉	扉	とびら	名詞	true	tobira
+が	が	が	助詞	true	ga
+軋ん	軋む	きしん	動詞	true	kishin
+だ	だ	だ	助動詞	true	da
+音	音	おと	名詞	true	oto
+を	を	を	助詞	true	o
+立て	立てる	たて	動詞	true	tate
+て	て	て	助詞	true	te
+、	、	、	記号	false	、
+ゆっくり	ゆっくり	ゆっくり	副詞	true	yukkuri
+と	と	と	助詞	true	to
+開い	開く	ひらい	動詞	true	hirai
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+その先には、誰もいない教室があった。
+その	その	その	連体詞	true	sono
+先	先	さき	名詞	true	saki
+に	に	に	助詞	true	ni
+は	は	は	助詞	true	ha
+、	、	、	記号	false	、
+誰	誰	だれ	名詞	true	dare
+も	も	も	助詞	true	mo
+い	いる	い	動詞	true	i
+ない	ない	ない	助動詞	true	nai
+教室	教室	きょうしつ	名詞	true	kyoushitsu
+が	が	が	助詞	true	ga
+あっ	ある	あっ	動詞	true	a
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+っ……！　な、なんで……！？
+っ	く	っ	動詞	true	
+…	…	…	記号	false	…
+…	…	…	記号	false	…
+！	！	！	記号	false	！
+　	　	　	記号	false	　
+な	な	な	助詞	true	na
+、	、	、	記号	false	、
+なんで	なんで	なんで	副詞	true	nande
+…	…	…	記号	false	…
+…	…	…	記号	false	…
+！	！	！	記号	false	！
+？	？	？	記号	false	？
+
+ボ、ボクは……ちがう！　やってない！
+ボ	ボ		名詞	true	bo
+、	、	、	記号	false	、
+ボク	ボク	ぼく	名詞	true	boku
+は	は	は	助詞	true	ha
+…	…	…	記号	false	…
+…	…	…	記号	false	…
+ちがう	ちがう	ちがう	動詞	true	chigau
+！	！	！	記号	false	！
+　	　	　	記号	false	　
+やっ	やる	やっ	動詞	true	ya
+て	てる	て	動詞	true	te
+ない	ない	ない	助動詞	true	nai
+！	！	！	記号	false	！
+
+コンピューターのスイッチを押しちゃだめだよ。
+コンピューター	コンピューター	こんぴゅーたー	名詞	true	konpyuutaa
+の	の	の	助詞	true	no
+スイッチ	スイッチ	すいっち	名詞	true	suitchi
+を	を	を	助詞	true	o
+押し	押す	おし	動詞	true	oshi
+ちゃ	ちゃ	ちゃ	助詞	true	cha
+だめ	だめ	だめ	名詞	true	dame
+だ	だ	だ	助動詞	true	da
+よ	よ	よ	助詞	true	yo
+。	。	。	記号	false	。
+
+チョコレートとヴァイオリン、どっちが好き？
+チョコレート	チョコレート	ちょこれーと	名詞	true	chokoreeto
+と	と	と	助詞	true	to
+ヴァイオリン	ヴァイオリン	ゔぁいおりん	名詞	true	vaiorin
+、	、	、	記号	false	、
+どっち	どっち	どっち	名詞	true	dotchi
+が	が	が	助詞	true	ga
+好き	好き	すき	名詞	true	suki
+？	？	？	記号	false	？
+
+あの子、また遅刻しなきゃいいけど。
+あの	あの	あの	連体詞	true	ano
+子	子	こ	名詞	true	ko
+、	、	、	記号	false	、
+また	また	また	接続詞	true	mata
+遅刻	遅刻	ちこく	名詞	true	chikoku
+し	する	し	動詞	true	shi
+なきゃ	ない	なきゃ	助動詞	true	nakya
+いい	いい	いい	形容詞	true	ii
+けど	けど	けど	助詞	true	kedo
+。	。	。	記号	false	。
+
+行かなくちゃ。みんなが待ってるんだから。
+行か	行く	いか	動詞	true	ika
+なく	ない	なく	助動詞	true	naku
+ちゃ	ちゃ	ちゃ	助詞	true	cha
+。	。	。	記号	false	。
+みんな	みんな	みんな	名詞	true	minna
+が	が	が	助詞	true	ga
+待っ	待つ	まっ	動詞	true	ma
+てる	てる	てる	動詞	true	teru
+ん	ん	ん	名詞	true	n
+だ	だ	だ	助動詞	true	da
+から	から	から	助詞	true	kara
+。	。	。	記号	false	。
+
+食べられなかった料理を、彼は黙って片づけた。
+食べ	食べる	たべ	動詞	true	tabe
+られ	られる	られ	動詞	true	rare
+なかっ	ない	なかっ	助動詞	true	naka
+た	た	た	助動詞	true	ta
+料理	料理	りょうり	名詞	true	ryouri
+を	を	を	助詞	true	o
+、	、	、	記号	false	、
+彼	彼	かれ	名詞	true	kare
+は	は	は	助詞	true	ha
+黙っ	黙る	だまっ	動詞	true	dama
+て	て	て	助詞	true	te
+片づけ	片づける	かたづけ	動詞	true	katazuke
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+――待て。そこで何をしている？
+――	――	――	記号	false	――
+待て	待つ	まて	動詞	true	mate
+。	。	。	記号	false	。
+そこで	そこで	そこで	接続詞	true	sokode
+何	何	なに	名詞	true	nani
+を	を	を	助詞	true	o
+し	する	し	動詞	true	shi
+て	て	て	助詞	true	te
+いる	いる	いる	動詞	true	iru
+？	？	？	記号	false	？
+
+私は――いや、なんでもない。
+私	私	わたし	名詞	true	watashi
+は	は	は	助詞	true	ha
+――	――	――	記号	false	――
+いや	いや	いや	感動詞	true	iya
+、	、	、	記号	false	、
+なん	なん	なん	名詞	true	nan
+で	で	で	助詞	true	de
+も	も	も	助詞	true	mo
+ない	ない	ない	形容詞	true	nai
+。	。	。	記号	false	。
+
+「だって、しょうがないでしょ――」と彼女は言いかけた。
+「	「	「	記号	false	「
+だって	だって	だって	接続詞	true	datte
+、	、	、	記号	false	、
+しょうが	しょうが	しょうが	名詞	true	shouga
+ない	ない	ない	助動詞	true	nai
+でしょ	です	でしょ	助動詞	true	desho
+――	――	――	記号	false	――
+」	」	」	記号	false	」
+と	と	と	助詞	true	to
+彼女	彼女	かのじょ	名詞	true	kanojo
+は	は	は	助詞	true	ha
+言い	言う	いい	動詞	true	ii
+かけ	かける	かけ	動詞	true	kake
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+今日は３月１５日、午後７時です。
+今日	今日	きょう	名詞	true	kyou
+は	は	は	助詞	true	ha
+３月	３月	さんがつ	名詞	true	sangatsu
+１	１	いち	名詞	false	ichi
+５	５	ご	名詞	false	go
+日	日	にち	名詞	true	nichi
+、	、	、	記号	false	、
+午後	午後	ごご	名詞	true	gogo
+７	７	なな	名詞	false	nana
+時	時	じ	名詞	true	ji
+です	です	です	助動詞	true	desu
+。	。	。	記号	false	。
+
+OK、じゃあ5分後に駅前で！
+OK	OK		名詞	false	OK
+、	、	、	記号	false	、
+じゃあ	じゃあ	じゃあ	接続詞	true	jaa
+5	5		名詞	false	5
+分	分	ふん	名詞	true	fun
+後	後	ご	名詞	true	go
+に	に	に	助詞	true	ni
+駅前	駅前	えきまえ	名詞	true	ekimae
+で	で	で	助詞	true	de
+！	！	！	記号	false	！
+
+はい。
+はい	はい	はい	感動詞	true	hai
+。	。	。	記号	false	。
+
+はぁ……眠い。
+はぁ	はぁ	はぁ	感動詞	true	haa
+…	…	…	記号	false	…
+…	…	…	記号	false	…
+眠い	眠い	ねむい	形容詞	true	nemui
+。	。	。	記号	false	。
+
+見られてしまったのなら、仕方がありませんね。
+見	見る	み	動詞	true	mi
+られ	られる	られ	動詞	true	rare
+て	て	て	助詞	true	te
+しまっ	しまう	しまっ	動詞	true	shima
+た	た	た	助動詞	true	ta
+の	の	の	名詞	true	no
+なら	だ	なら	助動詞	true	nara
+、	、	、	記号	false	、
+仕方	仕方	しかた	名詞	true	shikata
+が	が	が	助詞	true	ga
+あり	ある	あり	動詞	true	ari
+ませ	ます	ませ	助動詞	true	mase
+ん	ん	ん	助動詞	true	n
+ね	ね	ね	助詞	true	ne
+。	。	。	記号	false	。
+
+ふふっ、かわいい♪
+ふ	ふる	ふ	動詞	true	fu
+ふっ	ふう	ふっ	動詞	true	fu
+、	、	、	記号	false	、
+かわいい	かわいい	かわいい	形容詞	true	kawaii
+♪	♪		名詞	false	♪
+
+お兄ちゃんのばかぁ！
+お	お	お	接頭詞	true	o
+兄ちゃん	兄ちゃん	にいちゃん	名詞	true	niichan
+の	の	の	助詞	true	no
+ば	ば	ば	名詞	true	ba
+かぁ	かぁ	かぁ	助詞	true	kaa
+！	！	！	記号	false	！
+
+原因不明の病気が、村中に広がっていた。
+原因	原因	げんいん	名詞	true	gen'in
+不明	不明	ふめい	名詞	true	fumei
+の	の	の	助詞	true	no
+病気	病気	びょうき	名詞	true	byouki
+が	が	が	助詞	true	ga
+、	、	、	記号	false	、
+村中	村中	むらなか	名詞	true	muranaka
+に	に	に	助詞	true	ni
+広がっ	広がる	ひろがっ	動詞	true	hiroga
+て	て	て	助詞	true	te
+い	いる	い	動詞	true	i
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+人々は時々、空を見上げてため息をついた。
+人々	人々	ひとびと	名詞	true	hitobito
+は	は	は	助詞	true	ha
+時々	時々	ときどき	副詞	true	tokidoki
+、	、	、	記号	false	、
+空	空	そら	名詞	true	sora
+を	を	を	助詞	true	o
+見上げ	見上げる	みあげ	動詞	true	miage
+て	て	て	助詞	true	te
+ため息	ため息	ためいき	名詞	true	tameiki
+を	を	を	助詞	true	o
+つい	つく	つい	動詞	true	tsui
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+泣かないでください。すぐに戻りますから。
+泣か	泣く	なか	動詞	true	naka
+ない	ない	ない	助動詞	true	nai
+で	で	で	助詞	true	de
+ください	くださる	ください	動詞	true	kudasai
+。	。	。	記号	false	。
+すぐ	すぐ	すぐ	副詞	true	sugu
+に	に	に	助詞	true	ni
+戻り	戻る	もどり	動詞	true	modori
+ます	ます	ます	助動詞	true	masu
+から	から	から	助詞	true	kara
+。	。	。	記号	false	。
+
+なんてこった、鍵を落としちまった！
+なんてこった	なんてこった	なんてこった	感動詞	true	nantekotta
+、	、	、	記号	false	、
+鍵	鍵	かぎ	名詞	true	kagi
+を	を	を	助詞	true	o
+落とし	落とす	おとし	動詞	true	otoshi
+ちまっ	ちまう	ちまっ	動詞	true	chima
+た	た	た	助動詞	true	ta
+！	！	！	記号	false	！
+
+紙袋を頭へかぶせらるる事――これは苦しいばかりではなはだ興味の乏しい方法である。
+紙袋	紙袋	かみぶくろ	名詞	true	kamibukuro
+を	を	を	助詞	true	o
+頭	頭	あたま	名詞	true	atama
+へ	へ	へ	助詞	true	he
+かぶせ	かぶせる	かぶせ	動詞	true	kabuse
+ら	ら	ら	名詞	true	ra
+るる	るる	るる	副詞	true	ruru
+事	事	こと	名詞	true	koto
+――	――	――	記号	false	――
+これ	これ	これ	名詞	true	kore
+は	は	は	助詞	true	ha
+苦しい	苦しい	くるしい	形容詞	true	kurushii
+ばかり	ばかり	ばかり	助詞	true	bakari
+で	だ	で	助動詞	true	de
+はなはだ	はなはだ	はなはだ	副詞	true	hanahada
+興味	興味	きょうみ	名詞	true	kyoumi
+の	の	の	助詞	true	no
+乏しい	乏しい	とぼしい	形容詞	true	toboshii
+方法	方法	ほうほう	名詞	true	houhou
+で	だ	で	助動詞	true	de
+ある	ある	ある	助動詞	true	aru
+。	。	。	記号	false	。
+
+――苦沙弥先生はこれでも自分を君子と思っている。
+――	――	――	記号	false	――
+苦	苦	く	名詞	true	ku
+沙弥	沙弥	さや	名詞	true	saya
+先生	先生	せんせい	名詞	true	sensei
+は	は	は	助詞	true	ha
+これ	これ	これ	名詞	true	kore
+でも	でも	でも	助詞	true	demo
+自分	自分	じぶん	名詞	true	jibun
+を	を	を	助詞	true	o
+君子	君子	くんし	名詞	true	kunshi
+と	と	と	助詞	true	to
+思っ	思う	おもっ	動詞	true	omo
+て	て	て	助詞	true	te
+いる	いる	いる	動詞	true	iru
+。	。	。	記号	false	。
+
+――それじゃせっかくだから頼もうか」
+――	――	――	記号	false	――
+それ	それ	それ	名詞	true	sore
+じゃ	じゃ	じゃ	助詞	true	ja
+せっかく	せっかく	せっかく	副詞	true	sekkaku
+だ	だ	だ	助動詞	true	da
+から	から	から	助詞	true	kara
+頼も	頼む	たのも	動詞	true	tanomo
+う	う	う	助動詞	true	u
+か	か	か	助詞	true	ka
+」	」	」	記号	false	」
+
+何だって撰りに撰って狸なんぞかくんでしょうね――それでも狸と見えるから不思議だよ」と少し感心する。
+何	何	なに	名詞	true	nani
+だって	だって	だって	助詞	true	datte
+撰	撰	せん	名詞	true	sen
+り	り	り	助動詞	true	ri
+に	に	に	助詞	true	ni
+撰	撰	せん	名詞	true	sen
+って	って	って	助詞	true	tte
+狸	狸	たぬき	名詞	true	tanuki
+なんぞ	なんぞ	なんぞ	助詞	true	nanzo
+かく	かく	かく	動詞	true	kaku
+ん	ん	ん	名詞	true	n
+でしょ	です	でしょ	助動詞	true	desho
+う	う	う	助動詞	true	u
+ね	ね	ね	助詞	true	ne
+――	――	――	記号	false	――
+それでも	それでも	それでも	接続詞	true	soredemo
+狸	狸	たぬき	名詞	true	tanuki
+と	と	と	助詞	true	to
+見える	見える	みえる	動詞	true	mieru
+から	から	から	助詞	true	kara
+不思議	不思議	ふしぎ	名詞	true	fushigi
+だ	だ	だ	助動詞	true	da
+よ	よ	よ	助詞	true	yo
+」	」	」	記号	false	」
+と	と	と	助詞	true	to
+少し	少し	すこし	副詞	true	sukoshi
+感心	感心	かんしん	名詞	true	kanshin
+する	する	する	動詞	true	suru
+。	。	。	記号	false	。
+
+――へへへへへ善く存じておりますだって。
+――	――	――	記号	false	――
+へ	へ	へ	助詞	true	he
+へ	へ	へ	助詞	true	he
+へ	へ	へ	助詞	true	he
+へ	へ	へ	助詞	true	he
+へ	へ	へ	助詞	true	he
+善く	善い	よく	形容詞	true	yoku
+存じ	存じる	ぞんじ	動詞	true	zonji
+て	て	て	助詞	true	te
+おり	おる	おり	動詞	true	ori
+ます	ます	ます	助動詞	true	masu
+だって	だって	だって	助詞	true	datte
+。	。	。	記号	false	。
+
+一剣天に倚って寒し――ええ、面倒だ。
+一	一	いち	名詞	true	ichi
+剣	剣	けん	名詞	true	ken
+天	天	てん	名詞	true	ten
+に	に	に	助詞	true	ni
+倚	倚		名詞	true	倚
+って	って	って	助詞	true	tte
+寒し	寒い	さむし	形容詞	true	samushi
+――	――	――	記号	false	――
+ええ	ええ	ええ	感動詞	true	ee
+、	、	、	記号	false	、
+面倒	面倒	めんどう	名詞	true	mendou
+だ	だ	だ	助動詞	true	da
+。	。	。	記号	false	。
+
+――ええ――これから鼻と顔の権衡に一言論及したいと思います。
+――	――	――	記号	false	――
+ええ	ええ	ええ	感動詞	true	ee
+――	――	――	記号	false	――
+これから	これから	これから	副詞	true	korekara
+鼻	鼻	はな	名詞	true	hana
+と	と	と	助詞	true	to
+顔	顔	かお	名詞	true	kao
+の	の	の	助詞	true	no
+権衡	権衡	けんこう	名詞	true	kenkou
+に	に	に	助詞	true	ni
+一言	一言	ひとこと	名詞	true	hitokoto
+論及	論及	ろんきゅう	名詞	true	ronkyuu
+し	する	し	動詞	true	shi
+たい	たい	たい	助動詞	true	tai
+と	と	と	助詞	true	to
+思い	思う	おもい	動詞	true	omoi
+ます	ます	ます	助動詞	true	masu
+。	。	。	記号	false	。
+
+今日は少々御寒うございますから、どうぞ御緩くり――どうぞ白い湯へ出たり這入ったりして、ゆるりと御あったまり下さい。
+今日	今日	きょう	名詞	true	kyou
+は	は	は	助詞	true	ha
+少々	少々	しょうしょう	副詞	true	shoushou
+御	御	お	接頭詞	true	o
+寒う	寒い	さむう	形容詞	true	samuu
+ござい	ござる	ござい	助動詞	true	gozai
+ます	ます	ます	助動詞	true	masu
+から	から	から	助詞	true	kara
+、	、	、	記号	false	、
+どうぞ	どうぞ	どうぞ	副詞	true	douzo
+御	御	お	接頭詞	true	o
+緩く	緩い	ゆるく	形容詞	true	yuruku
+り	り	り	助動詞	true	ri
+――	――	――	記号	false	――
+どうぞ	どうぞ	どうぞ	副詞	true	douzo
+白い	白い	しろい	形容詞	true	shiroi
+湯	湯	ゆ	名詞	true	yu
+へ	へ	へ	助詞	true	he
+出	出る	で	動詞	true	de
+たり	たり	たり	助詞	true	tari
+這入っ	這入る	はいいっ	動詞	true	haii
+たり	たり	たり	助詞	true	tari
+し	する	し	動詞	true	shi
+て	て	て	助詞	true	te
+、	、	、	記号	false	、
+ゆるり	ゆるり	ゆるり	副詞	true	yururi
+と	と	と	助詞	true	to
+御	御	お	接頭詞	true	o
+あったまり	あったまる	あったまり	動詞	true	attamari
+下さい	下さる	ください	動詞	true	kudasai
+。	。	。	記号	false	。
+
+落雲館の教師ではないが、やはり教師に相違ない。
+落	落		名詞	true	落
+雲	雲	くも	名詞	true	kumo
+館	館	かん	名詞	true	kan
+の	の	の	助詞	true	no
+教師	教師	きょうし	名詞	true	kyoushi
+で	で	で	助詞	true	de
+は	は	は	助詞	true	ha
+ない	ない	ない	形容詞	true	nai
+が	が	が	助詞	true	ga
+、	、	、	記号	false	、
+やはり	やはり	やはり	副詞	true	yahari
+教師	教師	きょうし	名詞	true	kyoushi
+に	に	に	助詞	true	ni
+相違	相違	そうい	名詞	true	soui
+ない	ない	ない	形容詞	true	nai
+。	。	。	記号	false	。
+
+）と思いながら、ぼんやりしてだまっていました。
+）	）	）	記号	false	）
+と	と	と	助詞	true	to
+思い	思う	おもい	動詞	true	omoi
+ながら	ながら	ながら	助詞	true	nagara
+、	、	、	記号	false	、
+ぼんやり	ぼんやり	ぼんやり	名詞	true	bon'yari
+し	する	し	動詞	true	shi
+て	て	て	助詞	true	te
+だまっ	だまる	だまっ	動詞	true	dama
+て	て	て	助詞	true	te
+い	いる	い	動詞	true	i
+まし	ます	まし	助動詞	true	mashi
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+それからしばらくの間は自分で自分の動静を伺うため、じっとすくんでいた。
+それから	それから	それから	接続詞	true	sorekara
+しばらく	しばらく	しばらく	副詞	true	shibaraku
+の	の	の	助詞	true	no
+間	間	ま	名詞	true	ma
+は	は	は	助詞	true	ha
+自分	自分	じぶん	名詞	true	jibun
+で	で	で	助詞	true	de
+自分	自分	じぶん	名詞	true	jibun
+の	の	の	助詞	true	no
+動静	動静	どうせい	名詞	true	dousei
+を	を	を	助詞	true	o
+伺う	伺う	うかがう	動詞	true	ukagau
+ため	ため	ため	名詞	true	tame
+、	、	、	記号	false	、
+じっと	じっと	じっと	副詞	true	jitto
+すくん	すくむ	すくん	動詞	true	sukun
+で	で	で	助詞	true	de
+い	いる	い	動詞	true	i
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+「東郷大将が大和魂を有っている。
+「	「	「	記号	false	「
+東郷	東郷	とうごう	名詞	true	tougou
+大将	大将	たいしょう	名詞	true	taishou
+が	が	が	助詞	true	ga
+大和魂	大和魂	やまとだましい	名詞	true	yamatodamashii
+を	を	を	助詞	true	o
+有っ	有る	あっ	動詞	true	a
+て	て	て	助詞	true	te
+いる	いる	いる	動詞	true	iru
+。	。	。	記号	false	。
+
+その病棟には、男の狂人ばかりで、看護人も男でしたし、女はひとりもいませんでした。
+その	その	その	連体詞	true	sono
+病棟	病棟	びょうとう	名詞	true	byoutou
+に	に	に	助詞	true	ni
+は	は	は	助詞	true	ha
+、	、	、	記号	false	、
+男	男	おとこ	名詞	true	otoko
+の	の	の	助詞	true	no
+狂人	狂人	きょうじん	名詞	true	kyoujin
+ばかり	ばかり	ばかり	助詞	true	bakari
+で	だ	で	助動詞	true	de
+、	、	、	記号	false	、
+看護	看護	かんご	名詞	true	kango
+人	人	じん	名詞	true	jin
+も	も	も	助詞	true	mo
+男	男	おとこ	名詞	true	otoko
+でし	です	でし	助動詞	true	deshi
+た	た	た	助動詞	true	ta
+し	し	し	助詞	true	shi
+、	、	、	記号	false	、
+女	女	おんな	名詞	true	onna
+は	は	は	助詞	true	ha
+ひとり	ひとり	ひとり	名詞	true	hitori
+も	も	も	助詞	true	mo
+い	いる	い	動詞	true	i
+ませ	ます	ませ	助動詞	true	mase
+ん	ん	ん	助動詞	true	n
+でし	です	でし	助動詞	true	deshi
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+ところが先生は早くもそれを見附けたのでした。
+ところが	ところが	ところが	接続詞	true	tokoroga
+先生	先生	せんせい	名詞	true	sensei
+は	は	は	助詞	true	ha
+早く	早い	はやく	形容詞	true	hayaku
+も	も	も	助詞	true	mo
+それ	それ	それ	名詞	true	sore
+を	を	を	助詞	true	o
+見	見る	み	動詞	true	mi
+附け	附ける	つけ	動詞	true	tsuke
+た	た	た	助動詞	true	ta
+の	の	の	名詞	true	no
+でし	です	でし	助動詞	true	deshi
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+ぼくはそのひとにほんとうに気の毒でそしてすまないような気がする。
+ぼく	ぼく	ぼく	名詞	true	boku
+は	は	は	助詞	true	ha
+その	その	その	連体詞	true	sono
+ひと	ひと	ひと	名詞	true	hito
+に	に	に	助詞	true	ni
+ほんとう	ほんとう	ほんとう	名詞	true	hontou
+に	に	に	助詞	true	ni
+気の毒	気の毒	きのどく	名詞	true	kinodoku
+で	だ	で	助動詞	true	de
+そして	そして	そして	接続詞	true	soshite
+すま	すむ	すま	動詞	true	suma
+ない	ない	ない	助動詞	true	nai
+よう	よう	よう	名詞	true	you
+な	だ	な	助動詞	true	na
+気	気	き	名詞	true	ki
+が	が	が	助詞	true	ga
+する	する	する	動詞	true	suru
+。	。	。	記号	false	。
+
+細君の枕元には四寸角の一尺五六寸ばかりの釘付けにした箱が大事そうに置いてある。
+細君	細君	さいくん	名詞	true	saikun
+の	の	の	助詞	true	no
+枕元	枕元	まくらもと	名詞	true	makuramoto
+に	に	に	助詞	true	ni
+は	は	は	助詞	true	ha
+四	四	よん	名詞	true	yon
+寸	寸	すん	名詞	true	sun
+角	角	かく	名詞	true	kaku
+の	の	の	助詞	true	no
+一	一	いち	名詞	true	ichi
+尺	尺	しゃく	名詞	true	shaku
+五	五	ご	名詞	true	go
+六	六	ろく	名詞	true	roku
+寸	寸	すん	名詞	true	sun
+ばかり	ばかり	ばかり	助詞	true	bakari
+の	の	の	助詞	true	no
+釘付け	釘付け	くぎづけ	名詞	true	kugizuke
+に	に	に	助詞	true	ni
+し	する	し	動詞	true	shi
+た	た	た	助動詞	true	ta
+箱	箱	はこ	名詞	true	hako
+が	が	が	助詞	true	ga
+大事	大事	だいじ	名詞	true	daiji
+そう	そう	そう	名詞	true	sou
+に	に	に	助詞	true	ni
+置い	置く	おい	動詞	true	oi
+て	て	て	助詞	true	te
+ある	ある	ある	動詞	true	aru
+。	。	。	記号	false	。
+
+人生の目的は口舌ではない実行にある。
+人生	人生	じんせい	名詞	true	jinsei
+の	の	の	助詞	true	no
+目的	目的	もくてき	名詞	true	mokuteki
+は	は	は	助詞	true	ha
+口舌	口舌	こうぜつ	名詞	true	kouzetsu
+で	で	で	助詞	true	de
+は	は	は	助詞	true	ha
+ない	ない	ない	形容詞	true	nai
+実行	実行	じっこう	名詞	true	jikkou
+に	に	に	助詞	true	ni
+ある	ある	ある	動詞	true	aru
+。	。	。	記号	false	。
+
+いまとって来たばかりです。」
+いま	いま	いま	名詞	true	ima
+とっ	とる	とっ	動詞	true	to
+て	て	て	助詞	true	te
+来	来る	き	動詞	true	ki
+た	た	た	助動詞	true	ta
+ばかり	ばかり	ばかり	助詞	true	bakari
+です	です	です	助動詞	true	desu
+。	。	。	記号	false	。
+」	」	」	記号	false	」
+
+黒は彼の鼻の先からぴんと突張っている長い髭をびりびりと震わせて非常に笑った。
+黒	黒	くろ	名詞	true	kuro
+は	は	は	助詞	true	ha
+彼	彼	かれ	名詞	true	kare
+の	の	の	助詞	true	no
+鼻	鼻	はな	名詞	true	hana
+の	の	の	助詞	true	no
+先	先	さき	名詞	true	saki
+から	から	から	助詞	true	kara
+ぴんと	ぴんと	ぴんと	副詞	true	pinto
+突	突		名詞	true	突
+張っ	張る	はっ	動詞	true	ha
+て	て	て	助詞	true	te
+いる	いる	いる	動詞	true	iru
+長い	長い	ながい	形容詞	true	nagai
+髭	髭	ひげ	名詞	true	hige
+を	を	を	助詞	true	o
+びりびり	びりびり	びりびり	副詞	true	biribiri
+と	と	と	助詞	true	to
+震わせ	震わせる	ふるわせ	動詞	true	furuwase
+て	て	て	助詞	true	te
+非常	非常	ひじょう	名詞	true	hijou
+に	に	に	助詞	true	ni
+笑っ	笑う	わらっ	動詞	true	wara
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+カムパネルラのとなりのかおると呼ばれた女の子が叫びました。
+カムパネルラ	カムパネルラ		名詞	true	kamupanerura
+の	の	の	助詞	true	no
+となり	となり	となり	名詞	true	tonari
+の	の	の	助詞	true	no
+かおる	かおる	かおる	動詞	true	kaoru
+と	と	と	助詞	true	to
+呼ば	呼ぶ	よば	動詞	true	yoba
+れ	れる	れ	動詞	true	re
+た	た	た	助動詞	true	ta
+女の子	女の子	おんなのこ	名詞	true	onnanoko
+が	が	が	助詞	true	ga
+叫び	叫ぶ	さけび	動詞	true	sakebi
+まし	ます	まし	助動詞	true	mashi
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+民さんなんざあ腰が低いんじゃねえ、頭が高けえんだ。
+民	民	みん	名詞	true	min
+さん	さん	さん	名詞	true	san
+な	だ	な	助動詞	true	na
+ん	ん	ん	名詞	true	n
+ざあ	ざあ		名詞	true	zaa
+腰	腰	こし	名詞	true	koshi
+が	が	が	助詞	true	ga
+低い	低い	ひくい	形容詞	true	hikui
+ん	ん	ん	名詞	true	n
+じゃ	じゃ	じゃ	助動詞	true	ja
+ねえ	ねえ	ねえ	助詞	true	nee
+、	、	、	記号	false	、
+頭	頭	あたま	名詞	true	atama
+が	が	が	助詞	true	ga
+高	高い	たか	形容詞	true	taka
+け	け	け	助詞	true	ke
+えん	えむ	えん	動詞	true	en
+だ	だ	だ	助動詞	true	da
+。	。	。	記号	false	。
+
+なるほど寝ていてする芸だから覚はないに違ない。
+なるほど	なるほど	なるほど	感動詞	true	naruhodo
+寝	寝る	ね	動詞	true	ne
+て	て	て	助詞	true	te
+い	いる	い	動詞	true	i
+て	て	て	助詞	true	te
+する	する	する	動詞	true	suru
+芸	芸	げい	名詞	true	gei
+だ	だ	だ	助動詞	true	da
+から	から	から	助詞	true	kara
+覚	覚	さとし	名詞	true	satoshi
+は	は	は	助詞	true	ha
+ない	ない	ない	形容詞	true	nai
+に	に	に	助詞	true	ni
+違	違		名詞	true	違
+ない	ない	ない	形容詞	true	nai
+。	。	。	記号	false	。
+
+俄かに、車のなかが、ぱっと白く明るくなりました。
+俄	俄	にわか	名詞	true	niwaka
+か	か	か	助詞	true	ka
+に	に	に	助詞	true	ni
+、	、	、	記号	false	、
+車	車	くるま	名詞	true	kuruma
+の	の	の	助詞	true	no
+なか	なか	なか	名詞	true	naka
+が	が	が	助詞	true	ga
+、	、	、	記号	false	、
+ぱっと	ぱっと	ぱっと	副詞	true	patto
+白く	白い	しろく	形容詞	true	shiroku
+明るく	明るい	あかるく	形容詞	true	akaruku
+なり	なる	なり	動詞	true	nari
+まし	ます	まし	助動詞	true	mashi
+た	た	た	助動詞	true	ta
+。	。	。	記号	false	。
+
+「なかなかでもいいから早く買うがいい」
+「	「	「	記号	false	「
+なかなか	なかなか	なかなか	副詞	true	nakanaka
+でも	でも	でも	助詞	true	demo
+いい	いい	いい	形容詞	true	ii
+から	から	から	助詞	true	kara
+早く	早い	はやく	形容詞	true	hayaku
+買う	買う	かう	動詞	true	kau
+が	が	が	助詞	true	ga
+いい	いい	いい	形容詞	true	ii
+」	」	」	記号	false	」
+
+つまり智慧の足りないところから湧いた孑孑のようなものと思惟する。
+つまり	つまり	つまり	接続詞	true	tsumari
+智慧	智慧	ちえ	名詞	true	chie
+の	の	の	助詞	true	no
+足り	足りる	たり	動詞	true	tari
+ない	ない	ない	助動詞	true	nai
+ところ	ところ	ところ	名詞	true	tokoro
+から	から	から	助詞	true	kara
+湧い	湧く	わい	動詞	true	wai
+た	た	た	助動詞	true	ta
+孑孑	孑孑	ぼうふら	名詞	true	boufura
+の	の	の	助詞	true	no
+よう	よう	よう	名詞	true	you
+な	だ	な	助動詞	true	na
+もの	もの	もの	名詞	true	mono
+と	と	と	助詞	true	to
+思惟	思惟	しい	名詞	true	shii
+する	する	する	動詞	true	suru
+。	。	。	記号	false	。
+
+この子は、少しも笑ってはいないのだ。
+この	この	この	連体詞	true	kono
+子	子	こ	名詞	true	ko
+は	は	は	助詞	true	ha
+、	、	、	記号	false	、
+少し	少し	すこし	副詞	true	sukoshi
+も	も	も	助詞	true	mo
+笑っ	笑う	わらっ	動詞	true	wara
+て	て	て	助詞	true	te
+は	は	は	助詞	true	ha
+い	いる	い	動詞	true	i
+ない	ない	ない	助動詞	true	nai
+の	の	の	名詞	true	no
+だ	だ	だ	助動詞	true	da
+。	。	。	記号	false	。
+
+ようやくの思いで笹原を這い出すと向うに大きな池がある。
+ようやく	ようやく	ようやく	副詞	true	youyaku
+の	の	の	助詞	true	no
+思い	思い	おもい	名詞	true	omoi
+で	で	で	助詞	true	de
+笹原	笹原	ささはら	名詞	true	sasahara
+を	を	を	助詞	true	o
+這い出す	這い出す	はいだす	動詞	true	haidasu
+と	と	と	助詞	true	to
+向う	向う	むこう	名詞	true	mukou
+に	に	に	助詞	true	ni
+大きな	大きな	おおきな	連体詞	true	ookina
+池	池	いけ	名詞	true	ike
+が	が	が	助詞	true	ga
+ある	ある	ある	動詞	true	aru
+。	。	。	記号	false	。
+
+「失敬な」と主人は真赤になっている。
+「	「	「	記号	false	「
+失敬	失敬	しっけい	名詞	true	shikkei
+な	だ	な	助動詞	true	na
+」	」	」	記号	false	」
+と	と	と	助詞	true	to
+主人	主人	しゅじん	名詞	true	shujin
+は	は	は	助詞	true	ha
+真赤	真赤	まっか	名詞	true	makka
+に	に	に	助詞	true	ni
+なっ	なる	なっ	動詞	true	na
+て	て	て	助詞	true	te
+いる	いる	いる	動詞	true	iru
+。	。	。	記号	false	。
+
+「裏の書生がボールを庭へ投げ込んだんだ」
+「	「	「	記号	false	「
+裏	裏	うら	名詞	true	ura
+の	の	の	助詞	true	no
+書生	書生	しょせい	名詞	true	shosei
+が	が	が	助詞	true	ga
+ボール	ボール	ぼーる	名詞	true	booru
+を	を	を	助詞	true	o
+庭	庭	にわ	名詞	true	niwa
+へ	へ	へ	助詞	true	he
+投げ込ん	投げ込む	なげこん	動詞	true	nagekon
+だ	だ	だ	助動詞	true	da
+ん	ん	ん	名詞	true	n
+だ	だ	だ	助動詞	true	da
+」	」	」	記号	false	」
+
+からかうには至極適当で、至極安直で、至極無事な男である。
+からかう	からかう	からかう	動詞	true	karakau
+に	に	に	助詞	true	ni
+は	は	は	助詞	true	ha
+至極	至極	しごく	副詞	true	shigoku
+適当	適当	てきとう	名詞	true	tekitou
+で	だ	で	助動詞	true	de
+、	、	、	記号	false	、
+至極	至極	しごく	副詞	true	shigoku
+安直	安直	あんちょく	名詞	true	anchoku
+で	だ	で	助動詞	true	de
+、	、	、	記号	false	、
+至極	至極	しごく	副詞	true	shigoku
+無事	無事	ぶじ	名詞	true	buji
+な	だ	な	助動詞	true	na
+男	男	おとこ	名詞	true	otoko
+で	だ	で	助動詞	true	de
+ある	ある	ある	助動詞	true	aru
+。	。	。	記号	false	。

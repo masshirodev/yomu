@@ -11,7 +11,7 @@ import android.widget.ArrayAdapter
 import android.widget.ListView
 import java.text.Collator
 
-/** The app's own screen: which games to read. Reading happens over the game, not here. */
+/** The app's own screen: the owner's yomu, and which games to read. Reading happens over the game, not here. */
 class MainActivity : Activity() {
 	private class App(val name: String, val label: String) {
 		override fun toString() = label
@@ -24,6 +24,7 @@ class MainActivity : Activity() {
 		val head = View.inflate(this, R.layout.games_head, null)
 		head.findViewById<View>(R.id.open_settings).setOnClickListener { startActivity(Intent(ACTION_ACCESSIBILITY_SETTINGS)) }
 		list.addHeaderView(head, null, false)
+		Connecting(this, head)
 	}
 
 	override fun onResume() {

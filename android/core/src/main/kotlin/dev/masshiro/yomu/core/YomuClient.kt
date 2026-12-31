@@ -2,6 +2,7 @@ package dev.masshiro.yomu.core
 
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.URLEncoder
 
 /** Talks to the owner's yomu (doc/PHONE-API.md). Blocks: never on the main thread. */
 class YomuClient(
@@ -24,22 +25,45 @@ class YomuClient(
 		UNREACHABLE,
 	}
 
-	fun status(): Status =
+	private class Said(val code: Int, val contentType: String?, val body: String)
+
+	fun status(): Status = ask("/api/phone")?.let { statusOf(it.code, it.contentType) } ?: Status.UNREACHABLE
+
+	/** A word's meaning, and the answer as it came, to be kept. */
+	fun define(word: Word): Pair<Answer, String?> {
+		val reading = word.reading?.let { "&reading=${it.encoded()}" } ?: ""
+		val said = ask("/api/phone/define?lemma=${word.lemma.encoded()}&surface=${word.surface.encoded()}$reading")
+			?: return Answer.NoAnswer to null
+		return when (statusOf(said.code, said.contentType)) {
+			Status.HERE -> when (val answer = answerOf(said.body)) {
+				null -> Answer.NoAnswer to null
+				else -> answer to said.body
+			}
+			Status.WRONG_TOKEN -> Answer.NotConnected to null
+			else -> Answer.NoAnswer to null
+		}
+	}
+
+	/** Null when nothing answered. */
+	private fun ask(path: String): Said? =
 		try {
-			val connection = address.at("/api/phone").toURL().openConnection() as HttpURLConnection
+			val connection = address.at(path).toURL().openConnection() as HttpURLConnection
 			try {
 				connection.connectTimeout = timeoutMs
 				connection.readTimeout = timeoutMs
 				// A redirect is a sign-in page. Followed, it would answer 200.
 				connection.instanceFollowRedirects = false
 				connection.setRequestProperty("Authorization", "Bearer $token")
-				statusOf(connection.responseCode, connection.contentType)
+				val code = connection.responseCode
+				Said(code, connection.contentType, if (code == 200) connection.inputStream.use { it.reader().readText() } else "")
 			} finally {
 				connection.disconnect()
 			}
 		} catch (_: IOException) {
-			Status.UNREACHABLE
+			null
 		}
+
+	private fun String.encoded() = URLEncoder.encode(this, "UTF-8")
 
 	private fun statusOf(code: Int, contentType: String?): Status =
 		when {

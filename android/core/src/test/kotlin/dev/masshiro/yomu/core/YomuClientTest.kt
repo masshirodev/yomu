@@ -81,4 +81,46 @@ class YomuClientTest {
 		assertEquals(Status.UNREACHABLE, YomuClient(address(), "secret", timeoutMs = 200).status())
 		done.countDown()
 	}
+
+	private fun defining(code: Int, body: String, type: String = "application/json"): Pair<Answer, String?> {
+		server.createContext("/") { exchange ->
+			asked += "${exchange.requestURI} ${exchange.requestHeaders.getFirst("Authorization")}"
+			exchange.responseHeaders.set("Content-Type", type)
+			exchange.sendResponseHeaders(code, body.toByteArray().size.toLong())
+			exchange.responseBody.use { it.write(body.toByteArray()) }
+		}
+		return YomuClient(address(), "secret").define(Word("a&b", "約束", "や", "名詞", true))
+	}
+
+	@Test
+	fun `asks for a word and keeps what came`() {
+		val none = """{"entries":[]}"""
+		assertEquals(Answer.NotInDictionary to none, defining(200, none))
+		assertEquals(listOf("/api/phone/define?lemma=%E7%B4%84%E6%9D%9F&surface=a%26b&reading=%E3%82%84 Bearer secret"), asked)
+	}
+
+	@Test
+	fun `leaves out a reading there isn't`() {
+		defining(200, "{}")
+		asked.clear()
+		YomuClient(address(), "secret").define(Word("a", "a", null, "名詞", true))
+		assertEquals(listOf("/api/phone/define?lemma=a&surface=a Bearer secret"), asked)
+	}
+
+	@Test
+	fun `tells no answer from not being let in`() {
+		assertEquals(Answer.NotConnected to null, defining(401, "{}"))
+	}
+
+	@Test
+	fun `anything else is no answer`() {
+		assertEquals(Answer.NoAnswer to null, defining(503, "{}"))
+	}
+
+	@Test
+	fun `an answer that isn't yomu's is no answer`() {
+		assertEquals(Answer.NoAnswer to null, defining(200, "[]"))
+		server.stop(0)
+		assertEquals(Answer.NoAnswer to null, YomuClient(address(), "secret").define(Word("a", "a", null, "名詞", true)))
+	}
 }

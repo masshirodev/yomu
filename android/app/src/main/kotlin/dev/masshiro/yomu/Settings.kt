@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import dev.masshiro.yomu.core.Box
 import dev.masshiro.yomu.core.Side
 import dev.masshiro.yomu.core.TabPlace
+import dev.masshiro.yomu.core.YomuAddress
+import dev.masshiro.yomu.core.YomuClient
 
 /** What the owner chose, kept on the phone. A game is its package name. */
 class Settings(context: Context) {
@@ -23,6 +25,26 @@ class Settings(context: Context) {
 		set(value) {
 			store.edit().putBoolean("closed", value).apply()
 		}
+
+	/** The owner's yomu, where meanings come from. */
+	var address: String?
+		get() = store.getString("address", null)
+		set(value) {
+			store.edit().putString("address", value).apply()
+		}
+
+	/** What lets this phone in there. Sealed on the phone, and never shown again. */
+	var token: String?
+		get() = store.getString("token", null)?.let(Secret::open)
+		set(value) {
+			store.edit().putString("token", value?.let(Secret::seal)).apply()
+		}
+
+	/** Null until both are given. Reads the keystore: not on the main thread. */
+	fun yomu(): YomuClient? {
+		val at = address?.let(YomuAddress::parse) as? YomuAddress.Parsed.Ok ?: return null
+		return token?.let { YomuClient(at.address, it) }
+	}
 
 	/** Keeps each new reading and its picture on the phone, to look into a misread. Off unless asked for. */
 	var keepsReadings: Boolean

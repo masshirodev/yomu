@@ -21,8 +21,12 @@ import dev.masshiro.yomu.core.LineKeeper
 import dev.masshiro.yomu.core.Look
 import dev.masshiro.yomu.core.Reading
 import dev.masshiro.yomu.core.Sight
+import dev.masshiro.yomu.core.Splitter
 import dev.masshiro.yomu.core.Trouble
 import dev.masshiro.yomu.core.moved
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 /**
  * Reads the marked box of a chosen game while that game is in front, and nothing
@@ -33,6 +37,11 @@ class ReaderService : AccessibilityService() {
 	private val settings by lazy { Settings(this) }
 	private val kept by lazy { Kept(this) }
 	private var eyes: Eyes? = null
+	private val dictionary by lazy { Dictionary(this, settings) }
+
+	/** Splits lines into words. Its dictionary takes a moment to read, so that begins with the first game. */
+	private val thinking = ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, LinkedBlockingQueue(), ThreadPoolExecutor.DiscardPolicy())
+	private val splitter by lazy { Splitter() }
 
 	private var watch: Watch? = null
 	private val nextStep = Runnable { step() }
@@ -44,17 +53,21 @@ class ReaderService : AccessibilityService() {
 	private inner class Watch(val game: Overlay.Game) : Overlay.Asks {
 		val lines = LineKeeper()
 		val sight = Sight()
-		val overlay = Overlay(this@ReaderService, settings, game, this)
+		val overlay = Overlay(this@ReaderService, settings, game, dictionary, this)
+		/** The line on screen, while its words may be shown. */
+		var line: Reading? = null
 		/** A picture is being read, or the next is due. */
 		var busy = false
 		/** Goes up with every touch on the game: a reading begun before it is of the old line. */
 		var touches = 0
+		/** The game may have changed what surrounds it since it was last looked for. */
+		var wantsRoom = true
 
 		override fun pause(paused: Boolean) {
 			if (paused) this@ReaderService.paused += game.name else this@ReaderService.paused -= game.name
 			Log.i(TAG, if (paused) "paused" else "resumed")
 			overlay.paused = paused
-			lines.forget()
+			forgetLine()
 			step()
 		}
 
@@ -68,6 +81,11 @@ class ReaderService : AccessibilityService() {
 			stop()
 		}
 
+		private fun forgetLine() {
+			lines.forget()
+			line = null
+		}
+
 		/** Where a box from another shape of screen would be on this one, until the player says. */
 		var guess: Box? = null
 		private var guessing = false
@@ -75,7 +93,7 @@ class ReaderService : AccessibilityService() {
 		override fun shot(then: (Shot?) -> Unit) {
 			// What is being read now is of before.
 			touches++
-			lines.forget()
+			forgetLine()
 			val eyes = eyes
 			val window = front()
 			if (eyes == null || window == null) return then(null)
@@ -109,7 +127,7 @@ class ReaderService : AccessibilityService() {
 
 		override fun touchedGame() {
 			touches++
-			lines.forget()
+			forgetLine()
 		}
 	}
 
@@ -135,6 +153,8 @@ class ReaderService : AccessibilityService() {
 			it.close()
 		}
 		eyes = null
+		thinking.shutdown()
+		dictionary.close()
 		super.onDestroy()
 	}
 
@@ -164,6 +184,7 @@ class ReaderService : AccessibilityService() {
 			stop()
 			watch = Watch(game).also { it.overlay.paused = name in paused }
 			Log.i(TAG, "reading")
+			thinking.execute { splitter }
 		}
 		val current = watch ?: return
 		val marked = settings.box(game)
@@ -175,10 +196,15 @@ class ReaderService : AccessibilityService() {
 		val started = SystemClock.elapsedRealtime()
 		val keeps = settings.keepsReadings
 		val touches = current.touches
-		eyes.look(window.id, window.box(), box) { look, part ->
+		val roomIn = if (current.wantsRoom) game.screen else null
+		eyes.look(window.id, window.box(), box, roomIn, dp(8)) { look, part, room ->
 			if (keeps) kept.look(name, look, part)
 			main.post {
 				if (watch !== current) return@post
+				if (room != null) {
+					current.overlay.study.room = room
+					current.wantsRoom = false
+				}
 				if (current.touches == touches && name !in paused) seen(current, look, keeps)
 				val spent = SystemClock.elapsedRealtime() - started
 				again(maxOf(0, EVERY - spent))
@@ -209,12 +235,26 @@ class ReaderService : AccessibilityService() {
 		}
 		val event = watch.lines.next(reading) ?: return
 		if (keeps) kept.event(event)
-		onLine(event)
+		onLine(watch, event)
 	}
 
-	/** Where the panels will hear of a line. The text itself never goes to the phone's log. */
-	private fun onLine(event: LineEvent) {
+	/** The text itself never goes to the phone's log. */
+	private fun onLine(watch: Watch, event: LineEvent) {
 		Log.i(TAG, "line ${event.javaClass.simpleName}")
+		val line = when (event) {
+			is LineEvent.Appeared -> event.line.also { watch.wantsRoom = true }
+			is LineEvent.Grew -> event.line
+			is LineEvent.Reread -> event.line
+			LineEvent.Gone -> null
+		}
+		watch.line = line
+		if (line == null) return watch.overlay.study.clear()
+		// Words of the line before must not be touched while the new ones are worked out.
+		if (event is LineEvent.Appeared) watch.overlay.study.clear()
+		thinking.execute {
+			val words = splitter.split(line.text)
+			main.post { if (this.watch === watch && watch.line === line) watch.overlay.study.line(line, words) }
+		}
 	}
 
 	/** Null when it works again. What went wrong is only in the log so far. */

@@ -20,6 +20,13 @@ class PlacesTest {
 	}
 
 	@Test
+	fun `a strip stands above the name, unless a face is there`() {
+		val text = Box(100, 400, 900, 500)
+		assertEquals(280, stripBy(text, screen, 400, 60, 10, name = 50, face = 250).top)
+		assertEquals(330, stripBy(text, screen, 400, 60, 10, name = 50, face = 300).top)
+	}
+
+	@Test
 	fun `the tab goes to the edge it was let go nearest to`() {
 		assertEquals(TabPlace(Side.LEFT, 75), TabPlace.nearest(400, 100, screen, null, 50))
 		assertEquals(TabPlace(Side.RIGHT, 550), TabPlace.nearest(600, 599, screen, null, 50))

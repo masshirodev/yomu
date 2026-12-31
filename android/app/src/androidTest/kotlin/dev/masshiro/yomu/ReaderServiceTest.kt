@@ -10,7 +10,15 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.masshiro.yomu.core.Box
+import java.io.Closeable
 import java.io.File
+import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URLDecoder
+import java.util.Collections
+import kotlin.concurrent.thread
 import kotlin.math.abs
 import org.json.JSONObject
 import org.junit.After
@@ -194,6 +202,230 @@ class ReaderServiceTest {
 	}
 
 	@Test
+	fun tappingAWordOpensItsCard() = Yomu().use { yomu ->
+		connected(yomu)
+		start("昔の学校の/覚えてる？")
+		tapWord("学校、がっこう")
+		waitFor("the meaning") { find("学校、がっこう. school. All meanings") != null }
+		shot("card-strip")
+		val after = find("Word after")!!
+		assertEquals("only the dictionary form, the word and its reading are asked", listOf("lemma=学校&surface=学校&reading=がっこう Bearer let-me-in"), yomu.asked)
+
+		// Across the rows, and the button stays where it was.
+		tap("Word after")
+		waitFor("の") { find("Word after") == after }
+		tap("Word after")
+		waitFor("a word yomu doesn't have") { find("Not in the dictionary") != null }
+		assertEquals("覚え", yomu.asked.last().substringAfter("surface=").substringBefore('&'))
+		assertEquals("the game heard none of it", emptyList<String>(), game())
+
+		run("input tap 1500 300")
+		waitFor("the card to close") { find("Word after") == null }
+		assertEquals("one tap, for the game", listOf("touch"), game())
+		waitFor("the words again") { find("学校、がっこう") != null }
+
+		// It was kept: yomu isn't asked twice.
+		val before = yomu.asked.size
+		tapWord("学校、がっこう")
+		waitFor("the meaning") { find("学校、がっこう. school. All meanings") != null }
+		assertEquals(before, yomu.asked.size)
+		tapWord("学校、がっこう")
+		waitFor("its own word to close it") { find("Word after") == null }
+	}
+
+	@Test
+	fun theCardGoesInEmptySpaceAndOpensAllMeanings() = Yomu().use { yomu ->
+		connected(yomu)
+		start("昨日の約束を", "--ei band 500")
+		tapWord("約束、やくそく")
+		waitFor("the meaning") { find("promise; appointment") != null }
+		shot("card-room")
+		assertTrue("under the game", find("Word before")!!.top >= screen.height() - 500)
+		tap("All meanings")
+		waitFor("the list") { find("2  rule  noun") != null }
+		shot("card-all")
+		tap("Close")
+		waitFor("the card again") { find("2  rule  noun") == null && find("All meanings") != null }
+		tap("Close")
+		waitFor("it to close") { find("Word before") == null }
+	}
+
+	@Test
+	fun theCardFitsWithLargeTextInEveryShape() = Yomu().use { yomu ->
+		connected(yomu)
+		try {
+			run("settings put system font_scale 2.0")
+			cardIn("large-room", screen.width(), screen.height(), SceneActivity.TOP, "--ei band 700")
+			cardIn("large-strip", screen.width(), screen.height(), SceneActivity.TOP, "--ez bright true")
+			cardIn("large-side", screen.width(), screen.height(), SceneActivity.TOP, "--ei side 600")
+			cardIn("large-folded-upright", 968, 2376, 1200, "")
+			cardIn("large-folded-side", 2376, 968, 700, "--ez bright true")
+			run("settings put system font_scale 1.0")
+			cardIn("side", screen.width(), screen.height(), SceneActivity.TOP, "--ei side 600")
+			cardIn("folded-side", 2376, 968, 700, "--ez bright true")
+		} finally {
+			run("settings put system font_scale 1.0")
+			run("wm size reset")
+		}
+	}
+
+	private fun cardIn(name: String, width: Int, height: Int, top: Int, extras: String) {
+		serviceOff()
+		run("am force-stop $game")
+		run("wm size ${width}x$height")
+		SystemClock.sleep(2000)
+		settings.mark(Overlay.Game(game, Box(0, 0, width, height)), Box(SceneActivity.LEFT - 40, top - 40, minOf(width - 20, SceneActivity.LEFT + 900), minOf(height - 10, top + 100)))
+		start("昔の学校の", "--ei top $top $extras")
+		tapWord("学校、がっこう")
+		waitFor("the card in $name") { find("Word after") != null }
+		SystemClock.sleep(700)
+		shot("card-$name")
+		val word = words("学校、がっこう")!!
+		val line = 15 * app.resources.displayMetrics.density
+		assertTrue("$name: the meaning is whole, ${find("school")}", find("school")!!.height() >= line)
+		val least = 48 * app.resources.displayMetrics.density - 1
+		for (button in listOf("Word before", "Word after")) {
+			val at = find(button)!!
+			assertTrue("$name: $button is whole, $at", at.width() >= least && at.height() >= least && Rect(0, 0, width, height).contains(at))
+			assertTrue("$name: $button is off the word, $at", !Rect.intersects(at, word))
+		}
+	}
+
+	@Test
+	fun theCardClosesWhenTheLineChanges() {
+		start("昨日の約束を")
+		tapWord("約束、やくそく")
+		waitFor("the card") { find("For meanings, connect yomu in its app") != null }
+		scene("誰もいないはずなのに。")
+		waitFor("the new line's words") { find("誰、だれ") != null }
+		assertEquals(null, find("Word after"))
+		assertEquals(null, find("約束、やくそく"))
+	}
+
+	@Test
+	fun wordsStillOpenWithoutYomuAndCanBeAskedAgain() {
+		val yomu = Yomu()
+		connected(yomu)
+		yomu.close()
+		start("昨日の約束を")
+		tapWord("約束、やくそく")
+		waitFor("the word to say so") { find("Your yomu isn’t answering") != null }
+		shot("card-no-answer")
+		Yomu(yomu.port).use {
+			tap("Try again")
+			waitFor("the meaning") { find("約束、やくそく. promise; appointment. All meanings") != null }
+		}
+	}
+
+	@Test
+	fun pausedAWordIsTheGames() {
+		start("昨日の約束を")
+		val at = waitForWord("約束、やくそく")
+		tap(TAB)
+		tap("Pause yomu")
+		waitFor("the words to go") { find("約束、やくそく") == null }
+		// Android takes a frame or two to stop giving touches to a window that is gone.
+		SystemClock.sleep(500)
+		assertEquals("they stay gone", null, find("約束、やくそく"))
+		tap(at)
+		waitFor("the game to hear it") { game() == listOf("touch") }
+	}
+
+	@Test
+	fun theAppConnectsToYomu() = Yomu().use { yomu ->
+		run("am start -W -n ${app.packageName}/dev.masshiro.yomu.MainActivity")
+		waitFor("the form") { appFind("Connect") != null }
+		fun type(where: String, what: String) {
+			tap(shell.rootInActiveWindow.findAccessibilityNodeInfosByViewId("${app.packageName}:id/$where").first().let { node -> Rect().also(node::getBoundsInScreen) })
+			SystemClock.sleep(500)
+			run("input text $what")
+		}
+		type("yomu_address", "127.0.0.1:${yomu.port}")
+		type("yomu_token", "wrong")
+		connect()
+		waitFor("it to say no") { appFind("http://127.0.0.1:${yomu.port} is there, but doesn’t take this token.") != null }
+		assertEquals(null, settings.token)
+		type("yomu_token", "let-me-in")
+		connect()
+		waitFor("it to connect") { appFind("Connected to http://127.0.0.1:${yomu.port}") != null }
+		shot("connected")
+		assertEquals("let-me-in", settings.token)
+		assertTrue("the token is not kept as it is", app.getSharedPreferences("yomu", 0).all.values.none { "$it".contains("let-me-in") })
+	}
+
+	private fun connect() {
+		run("input keyevent KEYCODE_ESCAPE")
+		SystemClock.sleep(500)
+		waitFor("the button") { appFind("Connect") != null }
+		tap(appFind("Connect")!!)
+	}
+
+	private fun appFind(words: String): Rect? = shell.rootInActiveWindow?.let(::all)
+		?.firstOrNull { it.isVisibleToUser && it.text?.toString() == words }
+		?.let { node -> Rect().also(node::getBoundsInScreen) }
+
+	private fun connected(yomu: Yomu) {
+		settings.address = "http://127.0.0.1:${yomu.port}"
+		settings.token = "let-me-in"
+	}
+
+	private fun waitForWord(spoken: String): Rect {
+		waitFor(spoken) { find(spoken) != null }
+		return find(spoken)!!
+	}
+
+	/** The word in the game's own text: the card says the same words, higher or lower. */
+	private fun tapWord(spoken: String) {
+		waitFor(spoken) { words(spoken) != null }
+		tap(words(spoken)!!)
+	}
+
+	private fun words(spoken: String): Rect? = shell.windows
+		.filter { it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
+		.mapNotNull { it.root }.flatMap(::all)
+		.firstOrNull { it.className == "android.widget.Button" && it.contentDescription?.toString() == spoken }
+		?.let { node -> Rect().also(node::getBoundsInScreen) }
+
+	/** The owner's yomu, as far as a word's meaning goes. */
+	private class Yomu(at: Int = 0) : Closeable {
+		private val socket = ServerSocket(at, 5, InetAddress.getByName("127.0.0.1"))
+		val port = socket.localPort
+		val asked: MutableList<String> = Collections.synchronizedList(ArrayList())
+
+		init {
+			thread {
+				try {
+					while (true) socket.accept().use(::answer)
+				} catch (_: IOException) {
+					// Closed: the test is over.
+				}
+			}
+		}
+
+		private fun answer(from: Socket) {
+			val lines = generateSequence(from.getInputStream().bufferedReader()::readLine).takeWhile { it.isNotEmpty() }.toList()
+			val path = URLDecoder.decode(lines.first().split(' ')[1], "UTF-8")
+			val token = lines.first { it.startsWith("Authorization") }.substringAfter(": ")
+			if ("define" in path) asked += "${path.substringAfter('?')} $token"
+			val body = when {
+				"define" !in path -> "{}"
+				"約束" in path -> """{"entries":[{"kanji":["約束"],"kana":["やくそく"],"senses":[
+					{"pos":["n","vs"],"gloss":["promise","appointment"]},{"pos":["n"],"gloss":["rule"]}]}]}"""
+				"学校" in path -> """{"entries":[{"kanji":["学校"],"kana":["がっこう"],"senses":[{"pos":["n"],"gloss":["school"]}]}]}"""
+				else -> """{"entries":[]}"""
+			}.toByteArray()
+			val code = if (token == "Bearer let-me-in") "200 OK" else "401 No"
+			from.getOutputStream().apply {
+				write("HTTP/1.1 $code\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
+				write(body)
+				flush()
+			}
+		}
+
+		override fun close() = socket.close()
+	}
+
+	@Test
 	fun theTabGoesWhereItIsDraggedAndStaysThere() {
 		start("古い塔の鐘が鳴った。")
 		val put = dragsAcrossAndBack()
@@ -320,6 +552,7 @@ class ReaderServiceTest {
 	/** A chosen game nothing else is known of. */
 	private fun unmarked() {
 		app.getSharedPreferences("yomu", 0).edit().clear().commit()
+		app.deleteDatabase("meanings.db")
 		settings.games = setOf(game)
 		settings.keepsReadings = true
 	}
@@ -343,8 +576,8 @@ class ReaderServiceTest {
 		run("screencap -p /sdcard/Download/yomu-$name.png")
 	}
 
-	private fun start(rows: String) {
-		scene(rows)
+	private fun start(rows: String, extras: String = "") {
+		scene(rows, extras)
 		serviceOn()
 		waitFor("the tab") { find(TAB) != null }
 	}

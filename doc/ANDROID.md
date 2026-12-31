@@ -5,9 +5,9 @@ it. The project is `android/`; what it sends goes to `/api/phone`
 ([`PHONE-API.md`](PHONE-API.md)). The drawing it is built from is
 `doc/handoffs/PHONE-OVERLAY-2.zip`, round 2 winning where the rounds disagree.
 
-**So far** you can choose games in the app, mark a game's text over the game, and
-pause or leave from the tab at the screen's edge. The service reads that text and
-knows its lines; no panel shows them yet. Its board is `yomu`, the cards labelled `Phone`.
+**So far** you can connect the app to your yomu, choose games, mark a game's text
+over the game, and tap a word in it to see its card. Nothing is sent to yomu's
+history yet. Its board is `yomu`, the cards labelled `Phone`.
 
 ## Two modules
 
@@ -58,6 +58,44 @@ under two thirds, right above a row, is dropped.
 
 A touch on the game means the next line is a new one: `ReaderService` calls
 `forget()` and drops a reading begun before the touch.
+
+## From a line to a word
+
+| Piece        | Where  | What                                                            |
+| ------------ | ------ | --------------------------------------------------------------- |
+| `Splitter`   | `core` | A line into `Word`s: dictionary form, reading, romaji           |
+| `WordMap`    | `core` | Where each word stands, and which one a touch means             |
+| `Study`      | `app`  | The words as places to touch, the open card, and where it goes  |
+| `Card`       | `app`  | One word's card, in its three layouts, and `AllMeanings`        |
+| `Dictionary` | `app`  | A meaning from the phone if yomu gave it before, else from yomu |
+
+**A word is the same word on the phone and on the computer**, or yomu would count
+it as two. Both split with IPADIC, but through different code: kuromoji.js in the
+browser, the Java kuromoji here. `tests/fixtures/words.tsv` holds both to one
+answer. yomu's `src/lib/words.test.ts` writes it and the app's `WordsTest` reads
+it. To add a sentence, put it in `word-lines.txt` and run the first with `-u`.
+
+The two disagree about `―`, so `Splitter` hands the dictionary `—` instead. With
+that, 5 of 12,350 lines of Aozora Bunko still come out differently, all of them
+unusual words or foreign names. The dictionary adds 13 MB to the app and takes
+about 30 MB of memory while a game is read.
+
+**Which word a touch means:** a word reaches 10 dp above and below its letters,
+and to halfway where another row is nearer. Punctuation belongs to the words
+beside it. A one-letter particle gives a quarter of itself to a longer
+neighbour. Each row is a window of its own, so a touch in no word is the game's.
+
+**Where the card goes:** the widest empty space around the game (`Room`), looked
+for once for each new line so the card opens at once. Without one, a strip just
+above the text and the speaker's name. It stays there from word to word, and its
+size doesn't follow the word's, so ‹ and › don't move under a finger.
+
+**What is asked of yomu:** `define`, with the word that was tapped, its
+dictionary form and its reading. A meaning found is kept in `meanings.db`. That
+there is none isn't, because yomu's dictionary can be updated.
+
+**The token** is sealed with a key in Android's keystore (`Secret`), and the app
+never shows it again.
 
 ## Over the game
 
@@ -131,7 +169,7 @@ scripts/android-emulator.sh picture.png      # what the reader sees in a picture
 
 They need an emulator with Android 14 or newer already running, and CI doesn't
 run them: run the first after changing anything in `app` that reads or draws. It
-leaves pictures of the marking screens in the emulator's `Download`, to look at. They refuse
+leaves pictures of the marking screens and the cards in the emulator's `Download`, to look at. They refuse
 a real phone, whose accessibility services they would switch.
 
 **The repository is public:** no game's picture or text in it, tests included.

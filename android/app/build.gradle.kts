@@ -69,6 +69,12 @@ android {
 		targetCompatibility = JavaVersion.VERSION_17
 	}
 
+	// Kuromoji's two jars carry the same two files. They ship with the app, beside
+	// its NOTICE.md, which IPADIC's terms ask for.
+	packaging {
+		resources.pickFirsts += listOf("META-INF/LICENSE.md", "META-INF/CONTRIBUTORS.md")
+	}
+
 	lint {
 		warningsAsErrors = true
 		// These two say a newer version exists, so a build that passed yesterday

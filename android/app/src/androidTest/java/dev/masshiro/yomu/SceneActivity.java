@@ -19,7 +19,8 @@ import android.window.OnBackInvokedDispatcher;
  * test keeps Kotlin's library to itself and this one runs without it.
  *
  * <p>Extras: rows (split by /), small (furigana over the second row), bright,
- * flat (one colour and no text), secure (refuses pictures).
+ * flat (one colour and no text), secure (refuses pictures), band and side (this
+ * many pixels under and right of the game are left black), top (where the text starts).
  */
 public class SceneActivity extends Activity {
 	static final int LEFT = 300, TOP = 900, SIZE = 56, STEP = 130;
@@ -70,13 +71,16 @@ public class SceneActivity extends Activity {
 			bright ? 0xFFFFE9C9 : 0xFF14213D, bright ? 0xFFBFE3F2 : 0xFF40304A, Shader.TileMode.CLAMP));
 		canvas.drawPaint(paint);
 		paint.setShader(null);
+		paint.setColor(Color.BLACK);
+		canvas.drawRect(0, canvas.getHeight() - scene.getIntExtra("band", 0), canvas.getWidth(), canvas.getHeight(), paint);
+		canvas.drawRect(canvas.getWidth() - scene.getIntExtra("side", 0), 0, canvas.getWidth(), canvas.getHeight(), paint);
 		paint.setColor(bright ? 0xFF202020 : Color.WHITE);
 		// The text is placed on the screen, not in the window, so a test knows where it stands.
 		int[] at = new int[2];
 		getWindow().getDecorView().getLocationOnScreen(at);
 		canvas.translate(-at[0], -at[1]);
 		String rows = scene.getStringExtra("rows");
-		int y = TOP + SIZE;
+		int y = scene.getIntExtra("top", TOP) + SIZE;
 		if (rows != null) for (String row : rows.split("/")) {
 			paint.setTextSize(SIZE);
 			canvas.drawText(row, LEFT, y, paint);

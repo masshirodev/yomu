@@ -2,14 +2,16 @@ package dev.masshiro.yomu.core
 
 /**
  * Where a panel goes by itself: a strip along the game's marked text, for when
- * [Room] has no empty place for it. Above the text, where the speaker's name is
- * and the player has read already; under it only when there is no room above.
+ * [Room] has no empty place for it. Above the text and the speaker's name, which
+ * takes [name]; over the name rather than above [face], where the characters'
+ * faces are; under the text only when there is no room above.
  */
-fun stripBy(text: Box, screen: Box, width: Int, height: Int, gap: Int): Box {
+fun stripBy(text: Box, screen: Box, width: Int, height: Int, gap: Int, name: Int = 0, face: Int = screen.top): Box {
 	val left = text.left.coerceIn(screen.left, maxOf(screen.left, screen.right - width))
 	val above = text.top - gap - height
 	val below = text.bottom + gap
 	val top = when {
+		above - name >= maxOf(screen.top, face) -> above - name
 		above >= screen.top -> above
 		below + height <= screen.bottom -> below
 		else -> screen.top

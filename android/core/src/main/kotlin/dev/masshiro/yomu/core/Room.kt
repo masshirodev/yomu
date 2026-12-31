@@ -21,10 +21,11 @@ class Room private constructor(
 	/**
 	 * The empty place for a panel: [width] wide or as near as there is, never
 	 * under [narrowest], and [height] high. Under the text when there is room
-	 * there, else wherever is widest and then nearest to it. Null when nothing fits.
+	 * there, else wherever is widest and then nearest to it, and never on [taken].
+	 * Null when nothing fits.
 	 */
-	fun place(width: Int, narrowest: Int, height: Int, text: Box, margin: Int): Box? {
-		val best = rectangles()
+	fun place(width: Int, narrowest: Int, height: Int, text: Box, margin: Int, taken: Box? = null): Box? {
+		val best = rectangles(taken)
 			.map { Box(it.left + margin, it.top + margin, it.right - margin, it.bottom - margin) }
 			.filter { it.width >= narrowest && it.height >= height }
 			.minWithOrNull(
@@ -81,11 +82,12 @@ class Room private constructor(
 	}
 
 	/** Every empty rectangle that can't be made larger, in the picture's pixels. */
-	private fun rectangles(): Set<Box> {
+	private fun rectangles(taken: Box?): Set<Box> {
 		val found = HashSet<Box>()
 		val tall = IntArray(columns)
 		for (row in 0 until rows) {
-			for (column in 0 until columns) tall[column] = if (free[row * columns + column]) tall[column] + 1 else 0
+			for (column in 0 until columns) tall[column] = 
+				if (free[row * columns + column] && (taken == null || square(row * columns + column).within(taken) == null)) tall[column] + 1 else 0
 			for (column in 0 until columns) {
 				val high = tall[column]
 				if (high == 0) continue

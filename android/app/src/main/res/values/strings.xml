@@ -16,6 +16,17 @@
 	<string name="menu_leave">Leave: no yomu in this game</string>
 	<string name="menu_close">Close: no yomu until you open its app</string>
 
+	<string name="card_title">The word you tapped</string>
+	<string name="card_before">Word before</string>
+	<string name="card_after">Word after</string>
+	<string name="card_all">All meanings</string>
+	<string name="card_close">Close</string>
+	<string name="card_again">Try again</string>
+	<string name="card_from">from</string>
+	<string name="meaning_none">Not in the dictionary</string>
+	<string name="meaning_no_answer">Your yomu isn’t answering</string>
+	<string name="meaning_not_connected">For meanings, connect yomu in its app</string>
+
 	<string name="mark_box">The box around the game’s text</string>
 	<string name="mark_drag">Drag a side, a corner, or the whole box</string>
 	<string name="mark_drag_small">Drag the box</string>
@@ -50,6 +61,22 @@
 
 	<string name="games_service_off">yomu can’t read yet. Turn it on in Android’s accessibility settings.</string>
 	<string name="games_service_open">Open accessibility settings</string>
+	<string name="yomu_title">Your yomu</string>
+	<string name="yomu_how">Meanings come from it. The words you tap are sent there, and nothing else.</string>
+	<string name="yomu_address">Address</string>
+	<string name="yomu_token">Phone token</string>
+	<string name="yomu_connect">Connect</string>
+	<string name="yomu_change">Change</string>
+	<string name="yomu_asking">Asking %s…</string>
+	<string name="yomu_here">Connected to %s</string>
+	<string name="yomu_wrong_token">%s is there, but doesn’t take this token.</string>
+	<string name="yomu_not_set_up">%s is there, but has no phone token set on its side.</string>
+	<string name="yomu_not_yomu">Something answers at %s, and it isn’t yomu. Use the address on your tailnet.</string>
+	<string name="yomu_unreachable">Nothing answers at %s. Is this phone on your tailnet?</string>
+	<string name="yomu_no_address">That isn’t an address. It looks like http://100.64.0.1:3000.</string>
+	<string name="yomu_needs_https">A public address needs https, or your token would travel in the open.</string>
+	<string name="yomu_no_token">Paste the phone token too.</string>
+
 	<string name="games_title">Choose the games to read</string>
 	<string name="games_how">Then open one, press yomu’s mark at the edge of the screen, and mark the game’s text. yomu looks at no other app. If you closed yomu from a game, opening this screen started it again.</string>
 </resources>

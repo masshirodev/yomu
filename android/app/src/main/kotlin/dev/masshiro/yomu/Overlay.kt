@@ -12,7 +12,7 @@ import dev.masshiro.yomu.core.Side
 import dev.masshiro.yomu.core.TabPlace
 
 /** Everything drawn over one game, from when it comes to the front until it leaves. */
-class Overlay(context: Context, private val settings: Settings, private val game: Game, private val asks: Asks) : Tab.Hears {
+class Overlay(context: Context, private val settings: Settings, private val game: Game, dictionary: Dictionary, private val asks: Asks) : Tab.Hears {
 	/** A game on one shape of screen: what a place is kept for. */
 	data class Game(val name: String, val screen: Box)
 
@@ -41,6 +41,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	private var moving: TabMoving? = null
 	private var sliding: ValueAnimator? = null
 	private var asked: List<View> = emptyList()
+	val study = Study(this.context, layer, game.screen, dictionary, { text }, { place.box(game.screen, size) })
 
 	/** Nothing is read while the player marks or is asked. */
 	var marking = false
@@ -54,6 +55,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	var paused = false
 		set(value) {
 			field = value
+			if (value) study.clear()
 			refresh()
 		}
 	var needsYou = false
@@ -128,6 +130,8 @@ class Overlay(context: Context, private val settings: Settings, private val game
 		// Of a touch on another app Android says only that there was one, at 0, 0.
 		if ((x != 0f || y != 0f) && layer.holds(x, y)) return
 		closeMenu()
+		// The game may be on its next line already; if not, this one is back in a moment.
+		study.clear()
 		asks.touchedGame()
 	}
 
@@ -135,6 +139,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 
 	private fun openMenu() {
 		if (menu != null) return
+		study.closeCard()
 		val view = View.inflate(context, R.layout.menu, null)
 		view.background = PanelBack(context)
 		view.findViewById<TextView>(R.id.pause).apply {
@@ -172,6 +177,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	private fun mark(from: Box?) {
 		if (marking) return
 		marking = true
+		study.clear()
 		asks.shot { shot ->
 			val start = from ?: (shot?.room?.game ?: game.screen).usualPlace()
 			lateinit var view: Marking

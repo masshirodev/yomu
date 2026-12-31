@@ -30,6 +30,73 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:accessibilityHeading="true"
+		android:text="@string/yomu_title"
+		android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large" />
+
+	<TextView
+		android:id="@+id/yomu_says"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:accessibilityLiveRegion="polite"
+		android:text="@string/yomu_how"
+		android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+
+	<Button
+		android:id="@+id/yomu_change"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:minHeight="48dp"
+		android:text="@string/yomu_change"
+		android:visibility="gone" />
+
+	<LinearLayout
+		android:id="@+id/yomu_form"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingTop="8dp">
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:labelFor="@+id/yomu_address"
+			android:text="@string/yomu_address" />
+
+		<EditText
+			android:id="@+id/yomu_address"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:autofillHints=""
+			android:inputType="textUri"
+			android:minHeight="48dp" />
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:labelFor="@+id/yomu_token"
+			android:text="@string/yomu_token" />
+
+		<EditText
+			android:id="@+id/yomu_token"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:importantForAutofill="no"
+			android:inputType="textPassword"
+			android:minHeight="48dp" />
+
+		<Button
+			android:id="@+id/yomu_connect"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:minHeight="48dp"
+			android:text="@string/yomu_connect" />
+	</LinearLayout>
+
+	<TextView
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:accessibilityHeading="true"
+		android:paddingTop="24dp"
 		android:text="@string/games_title"
 		android:textAppearance="@android:style/TextAppearance.DeviceDefault.Large" />
 

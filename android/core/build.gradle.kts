@@ -18,8 +18,16 @@ kotlin {
 }
 
 dependencies {
+	// 13 MB, nearly all of it the dictionary. Apache 2.0; IPADIC's own terms are in its NOTICE.
+	implementation("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
+	// Android has its own copy.
+	compileOnly("org.json:json:20240303")
+	testImplementation("org.json:json:20240303")
 	testImplementation(kotlin("test-junit"))
 }
+
+// The sentences yomu's reader is held to as well.
+tasks.test { inputs.file("../../tests/fixtures/words.tsv") }
 
 tasks.jacocoTestReport { dependsOn(tasks.test) }
 

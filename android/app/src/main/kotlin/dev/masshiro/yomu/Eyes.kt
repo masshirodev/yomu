@@ -34,25 +34,28 @@ class Eyes(private val service: AccessibilityService) : Closeable {
 
 	/**
 	 * Answers off the main thread, with the part that was read when there is one;
-	 * it is only good until [then] returns.
+	 * it is only good until [then] returns. With [roomIn], the screen, it looks for
+	 * the empty space around the game in the same picture.
 	 */
-	fun look(windowId: Int, window: Box, box: Box, then: (Look, Bitmap?) -> Unit) {
+	fun look(windowId: Int, window: Box, box: Box, roomIn: Box?, cell: Int, then: (Look, Bitmap?, Room?) -> Unit) {
 		service.takeScreenshotOfWindow(
 			windowId,
 			work,
 			object : TakeScreenshotCallback {
 				override fun onSuccess(result: ScreenshotResult) {
+					var room: Room? = null
 					val look = try {
-						read(result, window, box)
+						read(result, window, box) { picture -> room = roomIn?.let { room(picture, window, it, cell) } }
 					} catch (e: Exception) {
 						Look.Failed(e.toString())
 					}
-					then(look, part.takeIf { look is Look.Read })
+					then(look, part.takeIf { look is Look.Read }, room)
 				}
 
 				override fun onFailure(code: Int) = then(
 					if (code == AccessibilityService.ERROR_TAKE_SCREENSHOT_SECURE_WINDOW) Look.Refused
 					else Look.Failed("code $code"),
+					null,
 					null,
 				)
 			},
@@ -105,10 +108,11 @@ class Eyes(private val service: AccessibilityService) : Closeable {
 		held.copy(Bitmap.Config.ARGB_8888, false).also { held.recycle() }
 	}
 
-	private fun read(result: ScreenshotResult, window: Box, box: Box): Look {
+	private fun read(result: ScreenshotResult, window: Box, box: Box, seen: (Bitmap) -> Unit): Look {
 		val picture = picture(result) ?: return Look.Failed("no bitmap")
 		try {
 			if (picture.isFlat()) return Look.Flat
+			seen(picture)
 			val frame = Frame(window, picture.width, picture.height)
 			val crop = frame.crop(box) ?: return Look.BoxOutside
 			val next = Bitmap.createBitmap(picture, crop.left, crop.top, crop.width, crop.height)
