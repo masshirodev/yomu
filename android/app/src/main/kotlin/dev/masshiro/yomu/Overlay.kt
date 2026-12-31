@@ -2,6 +2,7 @@ package dev.masshiro.yomu
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -25,6 +26,8 @@ class Overlay(context: Context, private val settings: Settings, private val game
 		/** A picture of the game now; null when there is none. */
 		fun shot(then: (Shot?) -> Unit)
 		fun read(shot: Shot, box: Box, then: (String) -> Unit)
+		/** The next picture taken while reading, and where its window stands; it is [then]'s to recycle. Null: not wanted any more. */
+		fun keepPicture(then: ((Bitmap, Box) -> Unit)?)
 		/** Marking or being asked is over: look at the game again. */
 		fun marked()
 		/** They touched the game itself, not anything of ours. */
@@ -41,7 +44,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 	private var moving: TabMoving? = null
 	private var sliding: ValueAnimator? = null
 	private var asked: List<View> = emptyList()
-	val study = Study(this.context, layer, game.screen, dictionary, { text }, { place.box(game.screen, size) })
+	val study = Study(this.context, layer, game.screen, dictionary, { text }, { place.box(game.screen, size) }, asks::keepPicture)
 
 	/** Nothing is read while the player marks or is asked. */
 	var marking = false
@@ -71,6 +74,7 @@ class Overlay(context: Context, private val settings: Settings, private val game
 
 	fun close() {
 		sliding?.cancel()
+		study.clear()
 		layer.clear()
 	}
 

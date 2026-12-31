@@ -68,6 +68,8 @@ A touch on the game means the next line is a new one: `ReaderService` calls
 | `Study`      | `app`  | The words as places to touch, the open card, and where it goes  |
 | `Card`       | `app`  | One word's card, in its three layouts, and `AllMeanings`        |
 | `Dictionary` | `app`  | A meaning from the phone if yomu gave it before, else from yomu |
+| `Hold`       | `app`  | Tells a tap from a hold, and draws the magnifier                |
+| `Magnifier`  | `core` | Where the magnifier lies, what it shows, and which word is lit  |
 
 **A word is the same word on the phone and on the computer**, or yomu would count
 it as two. Both split with IPADIC, but through different code: kuromoji.js in the
@@ -80,6 +82,12 @@ that, 5 of 12,350 lines of Aozora Bunko still come out differently, all of them
 unusual words or foreign names. The dictionary adds 13 MB to the app and takes
 about 30 MB of memory while a game is read.
 
+**Where the letters stand** is not always what ML Kit says. When its boxes touch
+each other, all but a run's first begin 0.3 to 0.5 of a letter too far right. That
+was every row but one in the first real game tried. `spaced` walks such a run
+again in even steps, which leaves at most about a sixth of a letter. To see it on
+a game's own picture, give the picture to `scripts/android-emulator.sh`.
+
 **Which word a touch means:** a word reaches 10 dp above and below its letters,
 and to halfway where another row is nearer. Punctuation belongs to the words
 beside it. A one-letter particle gives a quarter of itself to a longer
@@ -89,6 +97,23 @@ neighbour. Each row is a window of its own, so a touch in no word is the game's.
 for once for each new line so the card opens at once. Without one, a strip just
 above the text and the speaker's name. It stays there from word to word, and its
 size doesn't follow the word's, so ‹ and › don't move under a finger.
+
+**Hold, slide, let go** is for words too small to hit. After 300 ms the row under
+the finger is shown enlarged above the text; sliding goes from word to word, and
+letting go opens the card of the one that is lit. Letting go away from the text
+leaves everything as it was.
+
+- **300 ms, unless the phone's own touch-and-hold delay is over 500.** Phones come
+  set to 400 or 500, so only a higher one was somebody's choice.
+- **The picture is the reading loop's next one**, asked for when the finger comes
+  down (`Eyes.keepNext`). Android refuses two pictures within 333 ms and the loop
+  takes one every 400, so a picture of its own would come late.
+- **A finger that moves more than 8 dp first is no longer a tap.** Where it rests
+  next counts as a hold.
+- **The row takes the touches, not its words**, so a finger can go from one word
+  to another, and to another row's window, and still be one touch. The words keep
+  their clicks for screen readers. With one on, there is no magnifier.
+- **Text at the top of the screen** has the magnifier under it, beside the finger.
 
 **What is asked of yomu:** `define`, with the word that was tapped, its
 dictionary form and its reading. A meaning found is kept in `meanings.db`. That

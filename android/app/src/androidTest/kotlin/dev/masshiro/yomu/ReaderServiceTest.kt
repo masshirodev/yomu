@@ -59,6 +59,9 @@ class ReaderServiceTest {
 
 	private companion object {
 		const val TAB = "yomu: Study is on. Opens the menu"
+
+		/** Higher than the line under a word, in pixels. */
+		const val FRAME = 60
 	}
 
 	@Test
@@ -246,6 +249,8 @@ class ReaderServiceTest {
 		shot("card-all")
 		tap("Close")
 		waitFor("the card again") { find("2  rule  noun") == null && find("All meanings") != null }
+		// Android takes a frame or two to stop giving touches to a window that is gone.
+		SystemClock.sleep(500)
 		tap("Close")
 		waitFor("it to close") { find("Word before") == null }
 	}
@@ -269,12 +274,16 @@ class ReaderServiceTest {
 		}
 	}
 
-	private fun cardIn(name: String, width: Int, height: Int, top: Int, extras: String) {
+	private fun shape(width: Int, height: Int, top: Int) {
 		serviceOff()
 		run("am force-stop $game")
 		run("wm size ${width}x$height")
 		SystemClock.sleep(2000)
 		settings.mark(Overlay.Game(game, Box(0, 0, width, height)), Box(SceneActivity.LEFT - 40, top - 40, minOf(width - 20, SceneActivity.LEFT + 900), minOf(height - 10, top + 100)))
+	}
+
+	private fun cardIn(name: String, width: Int, height: Int, top: Int, extras: String) {
+		shape(width, height, top)
 		start("昔の学校の", "--ei top $top $extras")
 		tapWord("学校、がっこう")
 		waitFor("the card in $name") { find("Word after") != null }
@@ -300,6 +309,122 @@ class ReaderServiceTest {
 		waitFor("the new line's words") { find("誰、だれ") != null }
 		assertEquals(null, find("Word after"))
 		assertEquals(null, find("約束、やくそく"))
+	}
+
+	@Test
+	fun holdingMagnifiesAndLettingGoOpensTheWordUnderTheFinger() = Yomu().use { yomu ->
+		connected(yomu)
+		start("昔の学校の/覚えてる？", "--ez bright true")
+		val school = waitForWord("学校、がっこう")
+		val old = find("昔、むかし")!!
+		finger("DOWN", old)
+		waitFor("the magnifier") { magnified() != null }
+		val opened = magnified()!!
+		shot("lens-start")
+		assertTrue("$opened is above the text", opened.bottom < school.top)
+		finger("MOVE", school)
+		waitFor("the next word") { magnified()?.let { it != opened } == true }
+		shot("lens-slide")
+		finger("MOVE", find("覚え、おぼえ")!!)
+		SystemClock.sleep(300)
+		shot("lens-next-row")
+		assertEquals("it keeps its height", opened.top, magnified()!!.top)
+		assertEquals("no card before the finger is up", null, find("Word after"))
+		finger("MOVE", school)
+		finger("UP", school)
+		waitFor("its card") { find("学校、がっこう. school. All meanings") != null }
+		assertEquals(null, magnified())
+		assertEquals("the game heard none of it", emptyList<String>(), game())
+	}
+
+	@Test
+	fun lettingGoAwayFromTheTextLeavesEverythingAsItWas() {
+		start("昔の学校の")
+		val school = waitForWord("学校、がっこう")
+		finger("DOWN", school)
+		waitFor("the magnifier") { magnified() != null }
+		val away = Rect(1500, 1300, 1502, 1302)
+		finger("MOVE", away)
+		waitFor("it to let go of the word") { magnified() == null }
+		shot("lens-away")
+		finger("UP", away)
+		SystemClock.sleep(700)
+		assertEquals("nothing opened", null, find("Word after"))
+
+		// An open card makes way for it, and is back after.
+		tap(school)
+		waitFor("the card") { find("Word after") != null }
+		finger("DOWN", school)
+		waitFor("the card to make way") { magnified() != null && find("Word after") == null }
+		finger("MOVE", away)
+		finger("UP", away)
+		waitFor("the card again") { find("Word after") != null }
+		assertEquals("the game heard none of it", emptyList<String>(), game())
+	}
+
+	@Test
+	fun aLineThatChangesUnderAHoldEndsIt() {
+		start("昨日の約束を")
+		val word = waitForWord("約束、やくそく")
+		finger("DOWN", word)
+		waitFor("the magnifier") { magnified() != null }
+		scene("誰もいないはずなのに。")
+		waitFor("it to close") { magnified() == null && find("誰、だれ") != null }
+		finger("UP", word)
+		SystemClock.sleep(700)
+		assertEquals("nothing opened", null, find("Word after"))
+		tapWord("誰、だれ")
+		waitFor("words to open as before") { find("Word after") != null }
+	}
+
+	@Test
+	fun theMagnifierFitsInEveryShape() {
+		try {
+			lensIn("high-text", screen.width(), screen.height(), 60)
+			lensIn("folded-side", 2376, 968, 700)
+			run("settings put system font_scale 2.0")
+			lensIn("large", screen.width(), screen.height(), SceneActivity.TOP)
+			lensIn("large-folded-upright", 968, 2376, 1200)
+		} finally {
+			run("settings put system font_scale 1.0")
+			run("wm size reset")
+		}
+	}
+
+	private fun lensIn(name: String, width: Int, height: Int, top: Int) {
+		shape(width, height, top)
+		start("昔の学校の", "--ei top $top")
+		val word = waitForWord("学校、がっこう")
+		finger("DOWN", word)
+		waitFor("the magnifier in $name") { magnified() != null }
+		shot("lens-$name")
+		val frame = magnified()!!
+		assertTrue("$name: $frame is on the screen", Rect(0, 0, width, height).contains(frame))
+		assertTrue("$name: $frame is off the text", !Rect.intersects(frame, word))
+		finger("MOVE", Rect(0, height - 4, 4, height))
+		waitFor("it to let go") { magnified() == null }
+		shot("lens-away-$name")
+		finger("UP", Rect(0, height - 4, 4, height))
+	}
+
+	private fun finger(does: String, at: Rect) {
+		run("input motionevent $does ${at.centerX()} ${at.centerY()}")
+	}
+
+	/** The blue frame around the magnified word. The line under a word is blue too, but never this high. */
+	private fun magnified(): Rect? {
+		val seen = shell.takeScreenshot().run { copy(android.graphics.Bitmap.Config.ARGB_8888, false) }
+		val pixels = IntArray(seen.width * seen.height).also { seen.getPixels(it, 0, seen.width, 0, 0, seen.width, seen.height) }
+		val blue = Rect()
+		for (y in 0 until seen.height) {
+			val columns = (0 until seen.width).filter { pixels[y * seen.width + it] == Ink.SKY }
+			if (columns.isNotEmpty()) {
+				val row = Rect(columns.first(), y, columns.last() + 1, y + 1)
+				// Rows of one frame follow each other.
+				if (blue.isEmpty || y == blue.bottom) blue.union(row) else if (blue.height() < FRAME) blue.set(row) else break
+			}
+		}
+		return blue.takeIf { it.height() >= FRAME }
 	}
 
 	@Test

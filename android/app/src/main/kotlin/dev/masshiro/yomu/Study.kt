@@ -3,8 +3,10 @@ package dev.masshiro.yomu
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
@@ -26,14 +28,19 @@ class Study(
 	/** The box that was marked, and where the tab stands. */
 	private val text: () -> Box?,
 	private val tab: () -> Box,
-) : CardHears {
+	keepPicture: (((Bitmap, Box) -> Unit)?) -> Unit,
+) : CardHears, Hold.Hears {
 	/** The empty space around the game in its last picture. */
 	var room: Room? = null
 
-	private var map: WordMap? = null
+	override var map: WordMap? = null
+		private set
+	private val hold = Hold(context, layer, screen, keepPicture, this)
 	private var rows: List<WordRow> = emptyList()
 	/** The word whose card is open, and what came of asking for its meaning. */
 	private var open: Int? = null
+	/** The word the magnifier is on, while it is open. */
+	private var held: Int? = null
 	private var answer: Answer? = null
 	private var card: Card? = null
 	private var meanings: AllMeanings? = null
@@ -46,10 +53,12 @@ class Study(
 		val next = WordMap.of(line, words, context.dp(10))
 		map = next
 		next.rows.forEachIndexed { at, row ->
-			val view = rows.getOrNull(at) ?: WordRow(context, ::press).also { rows = rows + it }
+			val view = rows.getOrNull(at) ?: WordRow(context, ::press, hold::touch).also { rows = rows + it }
 			view.show(row, next.words)
 			layer.show(view, row.at)
 		}
+		// A window that goes takes the finger on it along, and says nothing.
+		if (rows.size > next.rows.size) hold.end()
 		rows.drop(next.rows.size).forEach(layer::remove)
 		rows = rows.take(next.rows.size)
 		// Only what the card says of a word that is still there stays true.
@@ -58,15 +67,30 @@ class Study(
 
 	/** The line is over. */
 	fun clear() {
+		hold.end()
 		closeCard()
 		rows.forEach(layer::remove)
 		rows = emptyList()
 		map = null
 	}
 
-	private fun press(word: Int) = if (word == open) closeCard() else show(word)
+	// ---- a finger on the words ----
 
-	private fun show(word: Int) {
+	override fun press(word: Int) = if (word == open) closeCard() else show(word)
+
+	override fun lookAt(word: Int?) {
+		if (held == word) return
+		held = word
+		mark()
+	}
+
+	override fun magnifying(now: Boolean) {
+		val seen = if (now) View.INVISIBLE else View.VISIBLE
+		card?.visibility = seen
+		meanings?.visibility = seen
+	}
+
+	override fun show(word: Int) {
 		val map = map ?: return
 		closeMeanings()
 		open = word
@@ -108,7 +132,7 @@ class Study(
 	}
 
 	private fun mark() {
-		val drawn = open?.let { map?.drawn(it) }.orEmpty()
+		val drawn = (held ?: open)?.let { map?.drawn(it) }.orEmpty()
 		rows.forEach { it.marked = drawn }
 	}
 
@@ -192,7 +216,7 @@ class Study(
 
 /** One row of the line, lying on the game's own: a place to touch for each word, and nothing drawn until one is open. */
 @SuppressLint("ViewConstructor")
-private class WordRow(context: Context, private val press: (Int) -> Unit) : ViewGroup(context) {
+private class WordRow(context: Context, private val press: (Int) -> Unit, private val touch: (MotionEvent) -> Unit) : ViewGroup(context) {
 	private var row: WordMap.Row? = null
 	private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -205,6 +229,16 @@ private class WordRow(context: Context, private val press: (Int) -> Unit) : View
 
 	init {
 		setWillNotDraw(false)
+	}
+
+	// A finger can slide to another word and stay down while the words change, so
+	// the row takes it. The words' own clicks are for screen readers and keyboards.
+	override fun onInterceptTouchEvent(event: MotionEvent) = true
+
+	@SuppressLint("ClickableViewAccessibility")
+	override fun onTouchEvent(event: MotionEvent): Boolean {
+		touch(event)
+		return true
 	}
 
 	fun show(row: WordMap.Row, words: List<Word>) {

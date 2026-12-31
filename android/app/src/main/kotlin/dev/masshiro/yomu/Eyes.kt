@@ -15,6 +15,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 
 /** One picture of the game, kept while its text is marked, and the room around the game in it. */
@@ -31,6 +32,15 @@ class Eyes(private val service: AccessibilityService) : Closeable {
 	// The last part read and what it said, in its own pixels: a still line is read once, not all day.
 	private var part: Bitmap? = null
 	private var said = Reading.NOTHING
+
+	private val wanted = AtomicReference<((Bitmap, Box) -> Unit)?>()
+
+	/**
+	 * Gives away the whole of the next picture that [look] takes, once and off the
+	 * main thread, with where its window stands. A picture of its own would come
+	 * late: Android refuses one so soon after another. Null takes the wish back.
+	 */
+	fun keepNext(then: ((Bitmap, Box) -> Unit)?) = wanted.set(then)
 
 	/**
 	 * Answers off the main thread, with the part that was read when there is one;
@@ -110,6 +120,7 @@ class Eyes(private val service: AccessibilityService) : Closeable {
 
 	private fun read(result: ScreenshotResult, window: Box, box: Box, seen: (Bitmap) -> Unit): Look {
 		val picture = picture(result) ?: return Look.Failed("no bitmap")
+		var given = false
 		try {
 			if (picture.isFlat()) return Look.Flat
 			seen(picture)
@@ -118,9 +129,12 @@ class Eyes(private val service: AccessibilityService) : Closeable {
 			val next = Bitmap.createBitmap(picture, crop.left, crop.top, crop.width, crop.height)
 			if (part?.sameAs(next) == true) {
 				if (next !== picture) next.recycle()
+				given = give(picture, window)
 			} else {
-				// A box around the whole window gives back the picture itself, recycled below.
+				// A box around the whole window gives back the picture itself, which isn't ours to keep.
 				val own = if (next === picture) picture.copy(Bitmap.Config.ARGB_8888, false) else next
+				// Before the reading, which takes longest.
+				given = give(picture, window)
 				part?.recycle()
 				part = null
 				said = ocr.read(own)
@@ -128,8 +142,14 @@ class Eyes(private val service: AccessibilityService) : Closeable {
 			}
 			return Look.Read(said.moved { frame.onScreen(it, crop) })
 		} finally {
-			picture.recycle()
+			if (!given) picture.recycle()
 		}
+	}
+
+	private fun give(picture: Bitmap, window: Box): Boolean {
+		val then = wanted.getAndSet(null) ?: return false
+		then(picture, window)
+		return true
 	}
 
 	override fun close() {

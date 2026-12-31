@@ -102,7 +102,6 @@ class BoxEditor(start: Box, private val screen: Box, private val unit: Float) {
 		return hypot((x - nearX).toFloat(), (y - nearY).toFloat()) + px(12)
 	}
 
-	private fun Box.holds(x: Int, y: Int) = x in left until right && y in top until bottom
 
 	private fun atLeast(box: Box): Box {
 		val left = box.left.coerceIn(screen.left, screen.right - least)

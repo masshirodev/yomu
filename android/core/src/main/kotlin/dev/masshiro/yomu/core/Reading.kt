@@ -8,6 +8,8 @@ data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
 	val width get() = right - left
 	val height get() = bottom - top
 
+	fun holds(x: Int, y: Int) = x in left until right && y in top until bottom
+
 	/** The part both hold; null when they don't touch. */
 	fun within(other: Box): Box? =
 		Box(max(left, other.left), max(top, other.top), min(right, other.right), min(bottom, other.bottom))
@@ -43,7 +45,7 @@ data class Reading(val rows: List<List<Glyph>>) {
 
 		/** The rows as the reader found them, put in order, without the small readings over kanji. */
 		fun of(found: List<List<Glyph>>): Reading {
-			val rows = found.filter { it.isNotEmpty() }.map { Row(it) }
+			val rows = found.filter { it.isNotEmpty() }.map { Row(spaced(it)) }
 			return Reading(rows.filterNot { small -> rows.any { small.sitsOver(it) } }.sorted().map { it.glyphs })
 		}
 	}

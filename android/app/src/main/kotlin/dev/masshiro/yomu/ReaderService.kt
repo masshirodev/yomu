@@ -104,6 +104,10 @@ class ReaderService : AccessibilityService() {
 			eyes?.read(shot, box) { reading -> main.post { if (watch === this) then(reading.text) } }
 		}
 
+		override fun keepPicture(then: ((Bitmap, Box) -> Unit)?) {
+			eyes?.keepNext(then?.let { { picture, window -> main.post { if (watch === this) it(picture, window) else picture.recycle() } } })
+		}
+
 		override fun marked() {
 			guess = null
 			step()

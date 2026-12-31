@@ -16,6 +16,7 @@
 	<string name="menu_leave">Leave: no yomu in this game</string>
 	<string name="menu_close">Close: no yomu until you open its app</string>
 
+	<string name="lens_away">Let go to close</string>
 	<string name="card_title">The word you tapped</string>
 	<string name="card_before">Word before</string>
 	<string name="card_after">Word after</string>
